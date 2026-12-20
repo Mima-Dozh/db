@@ -1,0 +1,13 @@
+{
+  "participant": {"full_name": "Тестовый участник", "email": "demo@example.org", "organization": "Университет"},
+  "conference": {"title": "Демонстрационная конференция", "starts_on": "2028-06-01", "ends_on": "2028-06-01", "registration_fee": 1500},
+  "registration": {"conference_id": 9, "participant_id": 649},
+  "confirmation": {"amount": 1500},
+  "cancellation": {"reason": "Изменение планов"},
+  "program": {
+    "section": {"conference_id": 9, "section_no": 1, "title": "Практика", "room_id": 5, "starts_at": "2028-06-01T10:00:00+03:00", "ends_at": "2028-06-01T12:00:00+03:00"},
+    "talks": [{"conference_id": 9, "section_no": 1, "speaker_id": 649, "title": "Транзакции", "duration_minutes": 30}]
+  },
+  "import": {"rows": [{"full_name": "Первый", "email": "batch@example.org"}, {"full_name": "Дубликат", "email": "batch@example.org"}, {"full_name": "Неверный", "email": "bad"}]},
+  "note": "Числа ID иллюстративные: замените их значениями из ответов API."
+}

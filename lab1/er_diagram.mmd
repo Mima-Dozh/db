@@ -1,0 +1,48 @@
+erDiagram
+    conferences ||--o{ registrations : "регистрации"
+    participants ||--o{ registrations : "участвует"
+    conferences ||--o{ sections : "содержит"
+    rooms ||--o{ sections : "помещение"
+    sections ||--o{ talks : "включает"
+    participants ||--o{ talks : "выступает"
+
+    conferences {
+        bigint conference_id PK
+        varchar title
+        date starts_on
+        date ends_on
+        numeric registration_fee
+    }
+    rooms {
+        bigint room_id PK
+        varchar venue_address UK "UNIQUE вместе с room_name"
+        varchar room_name UK "UNIQUE вместе с venue_address"
+        integer capacity
+    }
+    participants {
+        bigint participant_id PK
+        varchar full_name
+        varchar email UK
+    }
+    registrations {
+        bigint conference_id PK,FK
+        bigint participant_id PK,FK
+        timestamptz registered_at
+        varchar status
+    }
+    sections {
+        bigint conference_id PK,FK,UK "UNIQUE вместе с title"
+        integer section_no PK
+        varchar title UK "UNIQUE вместе с conference_id"
+        bigint room_id FK
+        timestamptz starts_at
+        timestamptz ends_at
+    }
+    talks {
+        bigint talk_id PK
+        bigint conference_id FK "составной FK на sections"
+        integer section_no FK "составной FK на sections"
+        bigint speaker_id FK
+        varchar title
+        integer duration_minutes
+    }

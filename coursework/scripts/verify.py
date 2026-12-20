@@ -1,0 +1,51 @@
+"""Create and remove a private test database and role; never use the live dataset."""
+import os
+import json
+import secrets
+import subprocess
+import sys
+import uuid
+from pathlib import Path
+import psycopg
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
+from migrate import migrate
+from provision import provision
+from seed import seed
+ROOT=Path(__file__).resolve().parents[1]
+
+def main():
+    base=os.environ.get('ADMIN_DATABASE_URL','dbname=postgres')
+    params=conninfo_to_dict(base)
+    name='conference_test_'+uuid.uuid4().hex[:12]
+    role=name+'_app'
+    env=os.environ.copy()
+    env['ADMIN_DATABASE_URL']=make_conninfo(**{**params,'dbname':name})
+    env['DATABASE_URL']=make_conninfo(**{**params,'dbname':name})
+    env['APP_DB_USER']=role;env['APP_DB_PASSWORD']=secrets.token_urlsafe(32)
+    with psycopg.connect(base,autocommit=True) as admin:
+        admin.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(name)))
+        try:
+            os.environ.update(env)
+            migrate(through='001_labs.sql')
+            def snapshot():
+                with psycopg.connect(env['ADMIN_DATABASE_URL']) as c:
+                    return {table:c.execute(sql.SQL("SELECT to_jsonb(t)-'fee_due' FROM lab1.{} t ORDER BY to_jsonb(t)-'fee_due'").format(sql.Identifier(table))).fetchall()
+                            for table in ('conferences','rooms','participants','registrations','sections','talks')}
+            original=snapshot()
+            migrate()
+            assert original==snapshot(), 'Migration changed legacy data'
+            (ROOT/'results').mkdir(exist_ok=True)
+            (ROOT/'results/migration_check.json').write_text(json.dumps({'unchanged':True,'tables':{k:len(v) for k,v in original.items()}},indent=2))
+            migrate()  # repeat must do nothing
+            provision();seed()
+            print('Migration: all original rows in six tables preserved; repeat passed')
+            result=subprocess.run([sys.executable,'-m','pytest','-q','-s','tests'],cwd=ROOT,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            (ROOT/'results').mkdir(exist_ok=True)
+            (ROOT/'results/test_results.txt').write_text(result.stdout)
+            print(result.stdout)
+            return result.returncode
+        finally:
+            admin.execute(sql.SQL('DROP DATABASE {} WITH (FORCE)').format(sql.Identifier(name)))
+            admin.execute(sql.SQL('DROP ROLE IF EXISTS {}').format(sql.Identifier(role)))
+if __name__=='__main__': sys.exit(main())

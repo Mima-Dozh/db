@@ -1,0 +1,11 @@
+{
+  "unchanged": true,
+  "tables": {
+    "conferences": 7,
+    "rooms": 4,
+    "participants": 48,
+    "registrations": 102,
+    "sections": 15,
+    "talks": 26
+  }
+}

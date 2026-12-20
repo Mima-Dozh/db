@@ -1,0 +1,1 @@
+REFRESH MATERIALIZED VIEW CONCURRENTLY lab3.conference_summary;

@@ -1,0 +1,26 @@
+{
+  "/health": {
+    "status": 200,
+    "bytes": 15
+  },
+  "/docs": {
+    "status": 200,
+    "bytes": 1044
+  },
+  "/openapi.json": {
+    "status": 200,
+    "bytes": 25429
+  },
+  "/reports/03_finance": {
+    "status": 200,
+    "bytes": 1595
+  },
+  "/participants?limit=2": {
+    "status": 200,
+    "bytes": 256
+  },
+  "/sales": {
+    "status": 200,
+    "bytes": 3031
+  }
+}

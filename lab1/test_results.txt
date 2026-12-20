@@ -1,0 +1,119 @@
+BEGIN
+CREATE SCHEMA
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMIT
+BEGIN
+SET
+INSERT 0 3
+INSERT 0 4
+INSERT 0 8
+INSERT 0 12
+INSERT 0 6
+INSERT 0 8
+ setval 
+--------
+      3
+(1 row)
+
+ setval 
+--------
+      4
+(1 row)
+
+ setval 
+--------
+      8
+(1 row)
+
+ setval 
+--------
+      8
+(1 row)
+
+COMMIT
+BEGIN
+SET
+psql:constraints_test.sql:125: NOTICE:  PASS: 01. PRIMARY KEY: идентификатор конференции (SQLSTATE 23505)
+psql:constraints_test.sql:125: NOTICE:  PASS: 02. UNIQUE: email участника (SQLSTATE 23505)
+psql:constraints_test.sql:125: NOTICE:  PASS: 03. Составной UNIQUE: адрес и аудитория (SQLSTATE 23505)
+psql:constraints_test.sql:125: NOTICE:  PASS: 04. Составной PK: повторная регистрация (SQLSTATE 23505)
+psql:constraints_test.sql:125: NOTICE:  PASS: 05. CHECK: конец конференции раньше начала (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 06. CHECK: отрицательная стоимость (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 07. CHECK: нулевая вместимость (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 08. CHECK: длительность доклада (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 09. CHECK: неизвестный статус (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 10. NOT NULL: имя участника (SQLSTATE 23502)
+psql:constraints_test.sql:125: NOTICE:  PASS: 11. FK: несуществующий участник (SQLSTATE 23503)
+psql:constraints_test.sql:125: NOTICE:  PASS: 12. Составной FK: секция другой конференции (SQLSTATE 23503)
+psql:constraints_test.sql:125: NOTICE:  PASS: 13. CHECK: пустое название доклада (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 14. CHECK: ненормализованный email (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 15. RESTRICT: аудитория используется секцией (SQLSTATE 23503)
+psql:constraints_test.sql:125: NOTICE:  PASS: 16. RESTRICT: участник является докладчиком (SQLSTATE 23503)
+psql:constraints_test.sql:125: NOTICE:  PASS: 17. FK: несуществующая конференция (SQLSTATE 23503)
+psql:constraints_test.sql:125: NOTICE:  PASS: 18. FK: несуществующая аудитория (SQLSTATE 23503)
+psql:constraints_test.sql:125: NOTICE:  PASS: 19. FK: несуществующий докладчик (SQLSTATE 23503)
+psql:constraints_test.sql:125: NOTICE:  PASS: 20. CHECK: секция заканчивается раньше начала (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 21. CHECK: нулевая длительность секции (SQLSTATE 23514)
+psql:constraints_test.sql:125: NOTICE:  PASS: 22. NOT NULL: начало секции (SQLSTATE 23502)
+psql:constraints_test.sql:125: NOTICE:  PASS: 23. NOT NULL: окончание секции (SQLSTATE 23502)
+psql:constraints_test.sql:125: NOTICE:  Отрицательных тестов пройдено: 23
+DO
+UPDATE 1
+UPDATE 1
+UPDATE 1
+INSERT 0 1
+DELETE 1
+psql:constraints_test.sql:150: NOTICE:  PASS: граничные значения, регистрация приглашённого докладчика и CASCADE
+DO
+ROLLBACK
+SET
+ conference_id | section_no | section_title |       starts_at        |        ends_at         | venue_address | room_name | talk_title |     speaker      | duration_minutes 
+---------------+------------+---------------+------------------------+------------------------+---------------+-----------+------------+------------------+------------------
+             1 |          1 | Тема 1        | 2026-10-15 10:00:00+03 | 2026-10-15 12:00:00+03 | ул 1          | 1         | Речь 1     | Анна Смирнова    |               30
+             1 |          1 | Тема 1        | 2026-10-15 10:00:00+03 | 2026-10-15 12:00:00+03 | ул 1          | 1         | Речь 2     | Иван Петров      |               25
+             1 |          2 | Тема 2        | 2026-10-16 10:00:00+03 | 2026-10-16 12:00:00+03 | ул 1          | 2         | Речь 3     | Елена Волкова    |               40
+             2 |          1 | Тема 3        | 2026-11-10 10:00:00+03 | 2026-11-10 12:00:00+03 | ул 2          | 1         | Речь 4     | Мария Иванова    |               30
+             2 |          1 | Тема 3        | 2026-11-10 10:00:00+03 | 2026-11-10 12:00:00+03 | ул 2          | 1         | Речь 5     | Анна Смирнова    |               20
+             2 |          2 | Тема 4        | 2026-11-11 10:00:00+03 | 2026-11-11 12:00:00+03 | ул 2          | 3         | Речь 6     | Ольга Морозова   |               45
+             3 |          1 | Тема 5        | 2026-12-01 10:00:00+03 | 2026-12-01 12:00:00+03 | ул 1          | 1         | Речь 7     | Дмитрий Кузнецов |               15
+             3 |          1 | Тема 5        | 2026-12-01 10:00:00+03 | 2026-12-01 12:00:00+03 | ул 1          | 1         | Речь 8     | Павел Орлов      |               20
+             3 |          2 | Тема 6        | 2026-12-01 13:00:00+03 | 2026-12-01 15:00:00+03 | ул 1          | 2         |            |                  |                 
+(9 rows)
+
+ conference_id |     title     | active_registrations 
+---------------+---------------+----------------------
+             1 | Конференция 1 |                    4
+             2 | Конференция 2 |                    4
+             3 | Конференция 3 |                    3
+(3 rows)
+
+   full_name   |     title     |  status   |     registered_at      
+---------------+---------------+-----------+------------------------
+ Анна Смирнова | Конференция 1 | confirmed | 2026-09-01 10:00:00+03
+ Анна Смирнова | Конференция 2 | confirmed | 2026-09-10 10:00:00+03
+(2 rows)
+
+ conference_id | section_no | title  | talk_count | total_minutes 
+---------------+------------+--------+------------+---------------
+             1 |          1 | Тема 1 |          2 |            55
+             1 |          2 | Тема 2 |          1 |            40
+             2 |          1 | Тема 3 |          2 |            50
+             2 |          2 | Тема 4 |          1 |            45
+             3 |          1 | Тема 5 |          2 |            35
+             3 |          2 | Тема 6 |          0 |             0
+(6 rows)
+
+BEGIN
+ALTER TABLE
+ALTER TABLE
+COMMIT

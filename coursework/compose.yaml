@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:17.11
+    environment:
+      POSTGRES_DB: conference
+      POSTGRES_USER: conference_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python3 scripts/configure.py}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U conference_owner -d conference]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  init:
+    build: .
+    command: [python, scripts/start.py]
+    environment:
+      ADMIN_DATABASE_URL: postgresql://conference_owner:${POSTGRES_PASSWORD}@db/conference
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run python3 scripts/configure.py}
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build: .
+    ports: ['127.0.0.1:8000:8000']
+    environment:
+      DATABASE_URL: postgresql://db/conference
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:

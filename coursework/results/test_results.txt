@@ -1,0 +1,4 @@
+.......................Last seat, independent connections: ['23514', 'committed']
+..Unprotected check-then-write: sold 2 seats with capacity 1
+......
+31 passed in 0.42s

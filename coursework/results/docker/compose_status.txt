@@ -1,0 +1,4 @@
+NAME                IMAGE             COMMAND                  SERVICE   CREATED              STATUS                          PORTS
+coursework-api-1    coursework-api    "uvicorn app.main:ap…"   api       About a minute ago   Up About a minute (healthy)     127.0.0.1:8000->8000/tcp
+coursework-db-1     postgres:17.11    "docker-entrypoint.s…"   db        About a minute ago   Up About a minute (healthy)     5432/tcp
+coursework-init-1   coursework-init   "python scripts/star…"   init      About a minute ago   Exited (0) About a minute ago   

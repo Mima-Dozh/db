@@ -1,0 +1,78 @@
+erDiagram
+    conferences ||--|| conference_settings : "настройки"
+    conferences ||--o{ registrations : "регистрации"
+    participants ||--o{ registrations : "участие M:N"
+    registrations ||--o| payments : "оплата"
+    payments ||--o| refunds : "полный возврат"
+    registrations ||--o| tickets : "действующий билет"
+    conferences ||--o{ sections : "программа"
+    rooms ||--o{ sections : "размещение"
+    sections ||--o{ talks : "доклады"
+    participants ||--o{ talks : "докладчик"
+    conferences {
+        bigint conference_id PK
+        varchar title
+        date starts_on
+        date ends_on
+        numeric registration_fee
+    }
+    conference_settings {
+        bigint conference_id PK,FK
+        integer capacity
+        integer seats_used
+    }
+    participants {
+        bigint participant_id PK
+        varchar full_name
+        varchar email UK
+        varchar organization
+    }
+    registrations {
+        bigint conference_id PK,FK
+        bigint participant_id PK,FK
+        timestamptz registered_at
+        varchar status
+        numeric fee_due
+    }
+    payments {
+        bigint payment_id PK
+        bigint conference_id FK,UK
+        bigint participant_id FK,UK
+        numeric amount
+        timestamptz paid_at
+    }
+    refunds {
+        bigint refund_id PK
+        bigint payment_id FK,UK
+        numeric amount
+        text reason
+        timestamptz refunded_at
+    }
+    tickets {
+        bigint ticket_id PK
+        bigint conference_id FK,UK
+        bigint participant_id FK,UK
+        timestamptz issued_at
+    }
+    rooms {
+        bigint room_id PK
+        varchar venue_address UK
+        varchar room_name UK
+        integer capacity
+    }
+    sections {
+        bigint conference_id PK,FK
+        integer section_no PK
+        varchar title
+        bigint room_id FK
+        timestamptz starts_at
+        timestamptz ends_at
+    }
+    talks {
+        bigint talk_id PK
+        bigint conference_id FK
+        integer section_no FK
+        bigint speaker_id FK
+        varchar title
+        integer duration_minutes
+    }
