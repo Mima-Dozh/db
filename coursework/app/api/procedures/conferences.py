@@ -1,8 +1,7 @@
 """Operations for conferences, called by API views."""
 
-from ...common.database import connect, insert
 from ..schemas import Conference
-from .crud import delete_row, list_rows, read_row, update_row
+from .crud import create_row, delete_row, list_rows, read_row, update_row
 
 
 def list_conferences(
@@ -16,7 +15,6 @@ def list_conferences(
         "conferences",
         Conference,
         ["conference_id"],
-        "title",
         q,
         sort,
         descending,
@@ -26,8 +24,7 @@ def list_conferences(
 
 
 def create_conference(payload: Conference):
-    with connect() as conn:
-        return insert(conn, "conferences", payload.model_dump())
+    return create_row("conferences", payload)
 
 
 def get_conference(key: str):

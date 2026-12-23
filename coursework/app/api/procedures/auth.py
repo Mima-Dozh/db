@@ -25,9 +25,9 @@ def digest(token):
 def throttle(client_host, action):
     key = digest(action + ":" + client_host)
     with connect() as conn:
-        conn.execute(load_sql("queries/auth/delete_old_limits"))
+        conn.execute(load_sql("api/auth/delete_old_limits"))
         row = conn.execute(
-            load_sql("queries/auth/record_attempt"),
+            load_sql("api/auth/record_attempt"),
             (key,),
         ).fetchone()
     if row["attempts"] > MAX_AUTH_ATTEMPTS:
@@ -40,12 +40,12 @@ def throttle(client_host, action):
 
 def new_session(conn, user, old_token=None):
     if old_token:
-        conn.execute(load_sql("queries/auth/delete_session"), (digest(old_token),))
-    conn.execute(load_sql("queries/auth/delete_expired_sessions"))
+        conn.execute(load_sql("api/auth/delete_session"), (digest(old_token),))
+    conn.execute(load_sql("api/auth/delete_expired_sessions"))
     token = secrets.token_urlsafe(32)
     csrf = secrets.token_urlsafe(32)
     conn.execute(
-        load_sql("queries/auth/create_session"),
+        load_sql("api/auth/create_session"),
         (digest(token), user["user_id"], csrf, SESSION_SECONDS),
     )
     return token, {
@@ -59,7 +59,7 @@ def register(payload, old_token=None):
     try:
         with connect() as conn:
             user = conn.execute(
-                load_sql("queries/auth/create_user"),
+                load_sql("api/auth/create_user"),
                 (payload.name, payload.email, password_hash),
             ).fetchone()
             return new_session(conn, user, old_token)
@@ -72,7 +72,7 @@ def register(payload, old_token=None):
 def login(payload, old_token=None):
     with connect() as conn:
         user = conn.execute(
-            load_sql("queries/auth/find_user"),
+            load_sql("api/auth/find_user"),
             (payload.email,),
         ).fetchone()
     try:
@@ -87,7 +87,7 @@ def login(payload, old_token=None):
     with connect() as conn:
         if PASSWORDS.check_needs_rehash(user["password_hash"]):
             conn.execute(
-                load_sql("queries/auth/update_password"),
+                load_sql("api/auth/update_password"),
                 (PASSWORDS.hash(payload.password.get_secret_value()), user["user_id"]),
             )
         return new_session(conn, user, old_token)
@@ -98,7 +98,7 @@ def session(token):
         raise HTTPException(401, "Войдите в аккаунт")
     with connect() as conn:
         row = conn.execute(
-            load_sql("queries/auth/find_session"),
+            load_sql("api/auth/find_session"),
             (digest(token),),
         ).fetchone()
     if row is None:
@@ -112,4 +112,4 @@ def session(token):
 def logout(token):
     if token:
         with connect() as conn:
-            conn.execute(load_sql("queries/auth/delete_session"), (digest(token),))
+            conn.execute(load_sql("api/auth/delete_session"), (digest(token),))

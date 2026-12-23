@@ -1,9 +1,16 @@
+---
+config:
+    layout: elk
+    theme: neutral
+---
 erDiagram
+    %% PostgreSQL lab1, migrations 001-010. Composite UK groups are noted on fields.
     users o|--o{ conferences : "владелец"
     users o|--o{ organizations : "владелец"
     users o|--o{ participants : "владелец"
     users o|--o{ rooms : "владелец"
     users ||--o{ sessions : "сессии"
+    users o|--o{ registrations : "запись из аккаунта"
     organizations o|--o{ conferences : "организует"
     conferences ||--|| conference_settings : "настройки"
     conferences ||--o{ registrations : "регистрации"
@@ -42,6 +49,10 @@ erDiagram
         varchar title
         date starts_on
         date ends_on
+        time start_time "NULL вместе с end_time"
+        time end_time "местное время"
+        text description
+        varchar venue_address
         numeric registration_fee
     }
     conference_settings {
@@ -51,22 +62,23 @@ erDiagram
     }
     participants {
         bigint participant_id PK
-        bigint owner_id FK
+        bigint owner_id FK,UK "UK1: owner_id + email"
         varchar full_name
-        varchar email UK
+        varchar email UK "UK1: NULLS NOT DISTINCT"
         varchar organization
     }
     registrations {
-        bigint conference_id PK,FK
+        bigint conference_id PK,FK,UK "UK1: conference_id + user_id"
         bigint participant_id PK,FK
+        bigint user_id FK,UK "UK1; nullable для ручных записей"
         timestamptz registered_at
         varchar status
         numeric fee_due
     }
     payments {
         bigint payment_id PK
-        bigint conference_id FK,UK
-        bigint participant_id FK,UK
+        bigint conference_id FK,UK "UK1: conference_id + participant_id"
+        bigint participant_id FK,UK "UK1"
         numeric amount
         timestamptz paid_at
     }
@@ -79,15 +91,15 @@ erDiagram
     }
     tickets {
         bigint ticket_id PK
-        bigint conference_id FK,UK
-        bigint participant_id FK,UK
+        bigint conference_id FK,UK "UK1: conference_id + participant_id"
+        bigint participant_id FK,UK "UK1"
         timestamptz issued_at
     }
     rooms {
         bigint room_id PK
-        bigint owner_id FK
-        varchar venue_address UK
-        varchar room_name UK
+        bigint owner_id FK,UK "UK1: три отмеченных поля"
+        varchar venue_address UK "UK1"
+        varchar room_name UK "UK1: NULLS NOT DISTINCT"
         integer capacity
     }
     sections {
@@ -105,4 +117,18 @@ erDiagram
         bigint speaker_id FK
         varchar title
         integer duration_minutes
+    }
+    auth_rate_limits {
+        text key PK
+        integer attempts
+        timestamptz window_start
+    }
+    audit_log {
+        bigint audit_id PK
+        text entity
+        text operation
+        timestamptz changed_at
+        text actor
+        jsonb old_data
+        jsonb new_data
     }

@@ -2,8 +2,16 @@
 
 const form = document.getElementById("event-form");
 const titleInput = document.getElementById("title");
+const descriptionInput = document.getElementById("description");
+const venueInput = document.getElementById("venue_address");
+const capacityInput = document.getElementById("capacity");
+const formTitle = document.getElementById("form-title");
+const formCaption = document.getElementById("form-caption");
+const cancelEdit = document.getElementById("cancel-edit");
 const startsInput = document.getElementById("starts_on");
 const endsInput = document.getElementById("ends_on");
+const startTimeInput = document.getElementById("start_time");
+const endTimeInput = document.getElementById("end_time");
 const submitButton = document.getElementById("submit-button");
 const submitLabel = document.getElementById("submit-label");
 const formMessage = document.getElementById("form-message");
@@ -29,10 +37,13 @@ const moneyFormat = new Intl.NumberFormat("ru-RU", {
   maximumFractionDigits: 2,
 });
 let saving = false;
+let editingId = null;
 let listRequest = 0;
 let loaded = 0;
 
 function validateForm() {
+  const timeRequired = editingId === null || !!(startTimeInput.value || endTimeInput.value);
+  startTimeInput.required = endTimeInput.required = timeRequired;
   titleInput.setCustomValidity(
     titleInput.value.trim() ? "" : "Введите название мероприятия.",
   );
@@ -40,6 +51,16 @@ function validateForm() {
     startsInput.value && endsInput.value && endsInput.value < startsInput.value;
   endsInput.setCustomValidity(
     reversed ? "Дата окончания не может быть раньше даты начала." : "",
+  );
+  const invalidTime =
+    startsInput.value &&
+    endsInput.value &&
+    startTimeInput.value &&
+    endTimeInput.value &&
+    `${endsInput.value}T${endTimeInput.value}` <=
+      `${startsInput.value}T${startTimeInput.value}`;
+  endTimeInput.setCustomValidity(
+    invalidTime ? "Окончание мероприятия должно быть позже начала." : "",
   );
 }
 form.addEventListener("input", validateForm);
@@ -56,10 +77,18 @@ function eventCard(event) {
     element("span", "", monthFormat.format(start)),
   );
   const content = element("div", "event-content");
-  const dates =
+  let dates =
     event.starts_on === event.ends_on
       ? dateFormat.format(start)
       : `${dateFormat.format(start)} — ${dateFormat.format(end)}`;
+  if (event.start_time && event.end_time) {
+    const startTime = event.start_time.slice(0, 5);
+    const endTime = event.end_time.slice(0, 5);
+    dates =
+      event.starts_on === event.ends_on
+        ? `${dateFormat.format(start)}, ${startTime}–${endTime}`
+        : `${dateFormat.format(start)}, ${startTime} — ${dateFormat.format(end)}, ${endTime}`;
+  }
   const price = Number(event.registration_fee);
   content.append(
     element("h3", "", event.title),
@@ -78,6 +107,31 @@ function eventCard(event) {
       `Организация №${event.organization_id}`;
     content.append(organizer);
   }
+  if (event.venue_address)
+    content.append(element("div", "event-meta", event.venue_address));
+  if (event.capacity !== undefined && event.capacity !== null)
+    content.append(element("div", "event-meta", `Мест: ${event.capacity}`));
+  if (event.description)
+    content.append(element("p", "event-description", event.description));
+  const editButton = element("button", "text-button", "Редактировать");
+  editButton.type = "button";
+  editButton.addEventListener("click", () => editEvent(event));
+  content.append(editButton);
+  const deleteButton = element("button", "text-button", "Удалить");
+  deleteButton.type = "button";
+  deleteButton.addEventListener("click", async () => {
+    if (saving || !confirm(`Удалить мероприятие «${event.title}»? Связанные заявки и программа будут удалены; оплаты могут запретить удаление.`)) return;
+    deleteButton.disabled = true;
+    try {
+      await request(`/conferences/${event.conference_id}`, {method: "DELETE"});
+      if (editingId === event.conference_id) resetEventForm();
+      await loadEvents();
+    } catch (error) {
+      showMessage(listMessage, error.message, true);
+      deleteButton.disabled = false;
+    }
+  });
+  content.append(deleteButton);
   card.append(badge, content);
   return card;
 }
@@ -118,41 +172,97 @@ async function loadEvents(append = false) {
   }
 }
 
+function resetEventForm() {
+  form.reset();
+  editingId = null;
+  formTitle.textContent = "Создать мероприятие";
+  formCaption.textContent = "НОВОЕ СОБЫТИЕ";
+  submitLabel.textContent = "Создать мероприятие";
+  cancelEdit.hidden = true;
+  startTimeInput.required = endTimeInput.required = true;
+  titleInput.setCustomValidity("");
+  endsInput.setCustomValidity("");
+  endTimeInput.setCustomValidity("");
+}
+
+function editEvent(event) {
+  if (saving) return;
+  resetEventForm();
+  editingId = event.conference_id;
+  for (const input of form.querySelectorAll("input[name], textarea[name]")) {
+    input.value = event[input.name] ?? "";
+  }
+  const organizerId =
+    event.organization_id == null ? "" : String(event.organization_id);
+  if (
+    organizerId &&
+    ![...organizationSelect.options].some(
+      (option) => option.value === organizerId,
+    )
+  )
+    organizationSelect.add(
+      new Option(`Организация №${organizerId}`, organizerId),
+    );
+  organizationSelect.value = organizerId;
+  validateForm();
+  formTitle.textContent = "Редактировать мероприятие";
+  formCaption.textContent = `МЕРОПРИЯТИЕ №${editingId}`;
+  submitLabel.textContent = "Сохранить изменения";
+  cancelEdit.hidden = false;
+  formMessage.hidden = true;
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+  titleInput.focus({ preventScroll: true });
+}
+
+cancelEdit.addEventListener("click", () => {
+  if (saving) return;
+  resetEventForm();
+  formMessage.hidden = true;
+});
+
 async function submitEvent(event) {
   event.preventDefault();
   if (saving) return;
   validateForm();
   if (!form.reportValidity()) return;
+  const currentId = editingId;
   saving = true;
+  cancelEdit.disabled = true;
   submitButton.disabled = true;
   submitLabel.textContent = "Сохраняем…";
   formMessage.hidden = true;
   const payload = {
     title: titleInput.value.trim(),
+    description: descriptionInput.value.trim() || null,
+    venue_address: venueInput.value.trim() || null,
+    capacity: Number(capacityInput.value),
     starts_on: startsInput.value,
     ends_on: endsInput.value,
+    start_time: startTimeInput.value || null,
+    end_time: endTimeInput.value || null,
     registration_fee: document.getElementById("registration_fee").value,
     organization_id: organizationSelect.value
       ? Number(organizationSelect.value)
       : null,
   };
   // Keep the submitted values stable while the request is in flight.
-  const inputs = [...form.querySelectorAll("input, select")];
+  const inputs = [...form.querySelectorAll("input, select, textarea")];
   inputs.forEach((input) => {
     input.disabled = true;
   });
   try {
-    const created = await request("/conferences", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    form.reset();
-    titleInput.setCustomValidity("");
-    endsInput.setCustomValidity("");
+    const created = await request(
+      currentId === null ? "/conferences" : `/conferences/${currentId}`,
+      {
+        method: currentId === null ? "POST" : "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    );
+    resetEventForm();
     showMessage(
       formMessage,
-      `Мероприятие «${created.title}» создано. Номер: ${created.conference_id}.`,
+      `Мероприятие «${created.title}» ${currentId === null ? "создано" : "обновлено"}. Номер: ${created.conference_id}.`,
     );
     formMessage.focus();
     await loadEvents();
@@ -165,7 +275,9 @@ async function submitEvent(event) {
     });
     saving = false;
     submitButton.disabled = false;
-    submitLabel.textContent = "Создать мероприятие";
+    cancelEdit.disabled = false;
+    submitLabel.textContent =
+      editingId === null ? "Создать мероприятие" : "Сохранить изменения";
   }
 }
 
@@ -174,7 +286,6 @@ refreshButton.addEventListener("click", () => loadEvents());
 moreButton.addEventListener("click", () => loadEvents(true));
 
 async function loadOrganizations() {
-  const selectedId = organizationSelect.value;
   const requestId = ++organizationRequest;
   refreshOrganizations.disabled = true;
   organizationStatus.textContent = "Загружаем организации…";
@@ -191,6 +302,7 @@ async function loadOrganizations() {
     organizations = new Map(
       rows.map((row) => [String(row.organization_id), row.name]),
     );
+    const selectedId = organizationSelect.value;
     organizationSelect.replaceChildren(new Option("Не указан", ""));
     rows.forEach((row) =>
       organizationSelect.add(new Option(row.name, String(row.organization_id))),
@@ -226,10 +338,8 @@ function accountChanged() {
   moreButton.hidden = true;
   organizations.clear();
   loaded = 0;
-  form.reset();
+  resetEventForm();
   formMessage.hidden = true;
-  titleInput.setCustomValidity("");
-  endsInput.setCustomValidity("");
   organizationSelect.replaceChildren(new Option("Не указан", ""));
   if (window.auth.user) {
     loadOrganizations();

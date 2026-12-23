@@ -451,9 +451,6 @@ select:focus-visible {
   outline: 3px solid #82a64b;
   outline-offset: 3px;
 }
-.organization-card input {
-  margin-bottom: 18px;
-}
 .organizer-name {
   margin-top: 8px;
 }
@@ -504,12 +501,53 @@ select:focus-visible {
 .auth-tabs a:hover {
   text-decoration: underline;
 }
-.organization-card-item {
-  border-top: 1px solid var(--border);
-  padding: 20px 0;
+
+textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  resize: none;
+  min-height: 100px;
+}
+textarea:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.catalog-description {
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.organization-card-item h3 {
-  font-size: 16px;
-  margin: 0 0 8px;
+.catalog-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+.manage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0;
+}
+.manage-toolbar input, .manage-toolbar select { max-width: 100%; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+#records { border-collapse: collapse; width: 100%; font-size: 13px; }
+#records th, #records td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+#records th { background: #edf0e7; }
+.row-actions { min-width: 170px; }
+.row-actions button { display: block; margin: 8px 0; }
+#record-form { max-width: 650px; margin: 24px 0; }
+#record-fields { padding: 0; border: 0; min-width: 0; }
+#record-fields input, #record-fields select { width: 100%; margin-bottom: 16px; }
+#import-result { white-space: pre-wrap; overflow-wrap: anywhere; }
+.event-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

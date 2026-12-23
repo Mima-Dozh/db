@@ -28,54 +28,54 @@ def main():
         autocommit=True,
     ) as c:
         c.execute(
-            sql.SQL(load_sql("scripts/benchmark/create_schema")).format(
+            sql.SQL(load_sql("maintenance/benchmark/create_schema")).format(
                 sql.Identifier(schema)
             )
         )
         try:
             c.execute(
-                sql.SQL(load_sql("scripts/benchmark/set_search_path")).format(
+                sql.SQL(load_sql("maintenance/benchmark/set_search_path")).format(
                     sql.Identifier(schema)
                 )
             )
-            c.execute(load_sql("scripts/benchmark/create_participants"))
-            c.execute(load_sql("scripts/benchmark/create_conferences"))
-            c.execute(load_sql("scripts/benchmark/create_registrations"))
-            c.execute(load_sql("scripts/benchmark/create_payments"))
-            c.execute(load_sql("scripts/benchmark/seed_participants"))
+            c.execute(load_sql("maintenance/benchmark/create_participants"))
+            c.execute(load_sql("maintenance/benchmark/create_conferences"))
+            c.execute(load_sql("maintenance/benchmark/create_registrations"))
+            c.execute(load_sql("maintenance/benchmark/create_payments"))
+            c.execute(load_sql("maintenance/benchmark/seed_participants"))
             c.execute(
-                load_sql("scripts/benchmark/seed_conferences"),
+                load_sql("maintenance/benchmark/seed_conferences"),
                 ((args.rows + 14999) // 10000,),
             )
-            reg_insert = load_sql("scripts/benchmark/seed_registrations")
+            reg_insert = load_sql("maintenance/benchmark/seed_registrations")
             c.execute(reg_insert, (1, args.rows))
-            c.execute(load_sql("scripts/benchmark/seed_payments"), (args.rows,))
+            c.execute(load_sql("maintenance/benchmark/seed_payments"), (args.rows,))
             for table in ("participants", "conferences", "registrations", "payments"):
                 c.execute(
-                    sql.SQL(load_sql("scripts/benchmark/analyze")).format(
+                    sql.SQL(load_sql("maintenance/benchmark/analyze")).format(
                         sql.Identifier(table)
                     )
                 )
             queries = {
-                "История участника": load_sql("scripts/benchmark/participant_history"),
+                "История участника": load_sql("maintenance/benchmark/participant_history"),
                 "Ожидающие за период": load_sql(
-                    "scripts/benchmark/pending_registrations"
+                    "maintenance/benchmark/pending_registrations"
                 ),
-                "Оплаты за день": load_sql("scripts/benchmark/daily_payments"),
+                "Оплаты за день": load_sql("maintenance/benchmark/daily_payments"),
             }
             for phase in ("before", "after"):
                 if phase == "after":
-                    c.execute(load_sql("scripts/benchmark/index_history"))
-                    c.execute(load_sql("scripts/benchmark/index_pending"))
-                    c.execute(load_sql("scripts/benchmark/index_payments"))
-                    c.execute(load_sql("scripts/benchmark/analyze_registrations"))
-                    c.execute(load_sql("scripts/benchmark/analyze_payments"))
+                    c.execute(load_sql("maintenance/benchmark/index_history"))
+                    c.execute(load_sql("maintenance/benchmark/index_pending"))
+                    c.execute(load_sql("maintenance/benchmark/index_payments"))
+                    c.execute(load_sql("maintenance/benchmark/analyze_registrations"))
+                    c.execute(load_sql("maintenance/benchmark/analyze_payments"))
                 for name, query in queries.items():
                     c.execute(query).fetchall()  # одинаковый прогрев
                     samples = []
                     for i in range(5):
                         plan = c.execute(
-                            sql.SQL(load_sql("scripts/benchmark/explain")).format(
+                            sql.SQL(load_sql("maintenance/benchmark/explain")).format(
                                 query=sql.SQL(query)
                             )
                         ).fetchone()[0][0]
@@ -89,7 +89,7 @@ def main():
                     }
                 with c.transaction(force_rollback=True):
                     plan = c.execute(
-                        sql.SQL(load_sql("scripts/benchmark/explain")).format(
+                        sql.SQL(load_sql("maintenance/benchmark/explain")).format(
                             query=sql.SQL(reg_insert)
                         ),
                         (args.rows + 1, args.rows + 5000),
@@ -98,7 +98,7 @@ def main():
                         "median_ms": plan["Execution Time"],
                         "note": "one run, rollback, includes FK checks",
                     }
-            version = c.execute(load_sql("scripts/benchmark/version")).fetchone()[0]
+            version = c.execute(load_sql("maintenance/benchmark/version")).fetchone()[0]
             out = {
                 "postgres": version,
                 "rows_per_operation_table": args.rows,
@@ -136,7 +136,7 @@ def main():
             print("\n".join(lines))
         finally:
             c.execute(
-                sql.SQL(load_sql("scripts/benchmark/drop_schema")).format(
+                sql.SQL(load_sql("maintenance/benchmark/drop_schema")).format(
                     sql.Identifier(schema)
                 )
             )

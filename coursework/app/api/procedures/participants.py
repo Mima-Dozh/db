@@ -1,31 +1,27 @@
 """Operations for participants, called by API views."""
 
-import psycopg
+from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
-from ...common.database import connect, insert
+from ...common.database import connect
 from ...common.queries import load_sql
 from ..schemas import Batch, Participant
-from .crud import delete_row, list_rows, read_row, update_row
+from .crud import create_row, delete_row, list_rows, read_row, update_row
 
 
 def batch_import(payload: Batch):
-    accepted = []
-    rejected = []
+    rows = []
+    for number, row in enumerate(payload.rows, 1):
+        try:
+            participant = Participant.model_validate(row)
+            rows.append({"row": number, "participant": participant.model_dump()})
+        except ValidationError:
+            rows.append({"row": number, "error": "validation"})
     with connect() as conn:
-        # Start the outer transaction; each imported row uses a savepoint.
-        conn.execute(load_sql("queries/system/begin_transaction"))
-        for i, row in enumerate(payload.rows, 1):
-            try:
-                value = Participant.model_validate(row)
-                with conn.transaction():
-                    result = insert(conn, "participants", value.model_dump())
-                accepted.append({"row": i, "participant_id": result["participant_id"]})
-            except ValidationError:
-                rejected.append({"row": i, "error": "validation"})
-            except psycopg.IntegrityError as exc:
-                rejected.append({"row": i, "error": exc.sqlstate})
-    return {"accepted": accepted, "rejected": rejected}
+        result = conn.execute(
+            load_sql("api/participants/import"), (Jsonb(rows),)
+        ).fetchone()
+    return result["result"]
 
 
 def list_participants(
@@ -39,7 +35,6 @@ def list_participants(
         "participants",
         Participant,
         ["participant_id"],
-        "full_name",
         q,
         sort,
         descending,
@@ -49,8 +44,7 @@ def list_participants(
 
 
 def create_participant(payload: Participant):
-    with connect() as conn:
-        return insert(conn, "participants", payload.model_dump())
+    return create_row("participants", payload)
 
 
 def get_participant(key: str):

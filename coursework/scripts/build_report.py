@@ -5,14 +5,14 @@ import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak, Table, TableStyle
-from reportlab.graphics.shapes import Drawing, Rect, String, Line, Polygon
+from reportlab.graphics.shapes import Drawing, Rect, String, Line
 
 ROOT=Path(__file__).resolve().parents[1]
 FONT_DIR=Path(os.environ.get('REPORT_FONT_DIR','/System/Library/Fonts/Supplemental'))
@@ -88,7 +88,7 @@ def main():
     test=(ROOT/'results/test_results.txt').read_text()
     summary=re.search(r'\d+ passed in [\d.]+s',test).group()
     source=source.replace('{{BENCHMARK_TABLE}}','\n'.join(table)).replace('{{TEST_RESULT}}',summary)
-    (ROOT/'docs/report.md').write_text(source.replace('{{ER_FINANCE}}','[Графическая схема регистрации и финансов](er_diagram.pdf), страница 1.').replace('{{ER_PROGRAM}}','[Графическая схема программы](er_diagram.pdf), страница 2.'))
+    (ROOT/'docs/report.md').write_text(source.replace('{{ER_FINANCE}}','[Графическая схема регистрации и финансов](er_diagram.pdf).').replace('{{ER_PROGRAM}}','[Графическая схема программы](er_diagram.pdf).'))
     story=[]
     for page_no,page in enumerate(source.split('<!-- page -->'),1):
         if page_no>1: story.append(PageBreak())
@@ -111,6 +111,5 @@ def main():
                 style=styles['center'] if page_no==1 else styles['toc'] if page_no==3 else styles['body']
                 story.append(Paragraph(escape(block.replace('\n',' ')),style))
     document(ROOT/'docs/report.pdf',story)
-    document(ROOT/'docs/er_diagram.pdf',[Paragraph('Регистрации и финансы',styles['heading']),er(True),Paragraph('1:N — один ко многим; 1:0..1 — необязательная единичная связь.',styles['body']),PageBreak(),Paragraph('Программа конференции',styles['heading']),er(False)])
-    print('Built docs/report.pdf and docs/er_diagram.pdf')
+    print('Built docs/report.pdf; rebuild the full ER diagram with scripts/build_er.sh')
 if __name__=='__main__':main()

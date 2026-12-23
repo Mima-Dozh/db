@@ -31,7 +31,7 @@ def main():
     env["APP_DB_PASSWORD"] = secrets.token_urlsafe(32)
     with psycopg.connect(base, autocommit=True) as admin:
         admin.execute(
-            sql.SQL(load_sql("scripts/verify/create_database")).format(
+            sql.SQL(load_sql("maintenance/verify/create_database")).format(
                 sql.Identifier(name)
             )
         )
@@ -41,21 +41,32 @@ def main():
 
             def snapshot():
                 with psycopg.connect(env["ADMIN_DATABASE_URL"]) as c:
-                    return {
-                        table: c.execute(
-                            sql.SQL(load_sql("scripts/verify/snapshot")).format(
+                    rows = {}
+                    for table in (
+                        "conferences",
+                        "rooms",
+                        "participants",
+                        "registrations",
+                        "sections",
+                        "talks",
+                    ):
+                        added_columns = ["fee_due", "organization_id", "owner_id"]
+                        if table == "registrations":
+                            added_columns.append("user_id")
+                        if table == "conferences":
+                            added_columns += [
+                                "start_time",
+                                "end_time",
+                                "description",
+                                "venue_address",
+                            ]
+                        rows[table] = c.execute(
+                            sql.SQL(load_sql("maintenance/verify/snapshot")).format(
                                 sql.Identifier(table)
-                            )
+                            ),
+                            (added_columns,),
                         ).fetchall()
-                        for table in (
-                            "conferences",
-                            "rooms",
-                            "participants",
-                            "registrations",
-                            "sections",
-                            "talks",
-                        )
-                    }
+                    return rows
 
             original = snapshot()
             migrate()
@@ -63,13 +74,13 @@ def main():
             with psycopg.connect(env["ADMIN_DATABASE_URL"]) as c:
                 assert (
                     c.execute(
-                        load_sql("scripts/verify/count_assigned_organizations")
+                        load_sql("maintenance/verify/count_assigned_organizations")
                     ).fetchone()[0]
                     == 0
                 ), "Migration assigned an invented organizer"
                 assert (
                     c.execute(
-                        load_sql("scripts/verify/count_assigned_owners")
+                        load_sql("maintenance/verify/count_assigned_owners")
                     ).fetchone()[0]
                     == 0
                 ), "Migration assigned a legacy conference to a new account"
@@ -98,15 +109,31 @@ def main():
             (ROOT / "results").mkdir(exist_ok=True)
             (ROOT / "results/test_results.txt").write_text(result.stdout)
             print(result.stdout)
+            if result.returncode == 0 and "--serve" in sys.argv:
+                # Browser checks use this disposable database; Ctrl+C removes it.
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "uvicorn",
+                        "app.main:app",
+                        "--host",
+                        "0.0.0.0",
+                        "--port",
+                        "8765",
+                    ],
+                    cwd=ROOT,
+                    env=env,
+                )
             return result.returncode
         finally:
             admin.execute(
-                sql.SQL(load_sql("scripts/verify/drop_database")).format(
+                sql.SQL(load_sql("maintenance/verify/drop_database")).format(
                     sql.Identifier(name)
                 )
             )
             admin.execute(
-                sql.SQL(load_sql("scripts/verify/drop_role")).format(
+                sql.SQL(load_sql("maintenance/verify/drop_role")).format(
                     sql.Identifier(role)
                 )
             )

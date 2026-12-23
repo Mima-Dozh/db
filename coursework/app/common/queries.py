@@ -8,7 +8,7 @@ SQL_ROOT = Path(__file__).resolve().parents[2] / "sql"
 
 @lru_cache(maxsize=256)
 def load_sql(name: str) -> str:
-    """Прочитать файл относительно sql/, например queries/auth/find_user."""
+    """Прочитать файл относительно sql/, например api/auth/find_user."""
     path = (SQL_ROOT / f"{name}.sql").resolve()
     if not path.is_relative_to(SQL_ROOT):
         raise ValueError("SQL-файл должен находиться в директории sql")

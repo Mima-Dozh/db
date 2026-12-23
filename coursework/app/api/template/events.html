@@ -6,14 +6,14 @@
   <h1>Всё начинается<br />со встречи<span class="accent">.</span></h1>
   <p class="lead">
     Создайте мероприятие и задайте главное —<br class="desktop-break" />
-    название, даты и стоимость участия.
+    описание, место, расписание и условия участия.
   </p>
 </div>
 <div class="layout">
   <section class="form-card" aria-labelledby="form-title">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">НОВОЕ СОБЫТИЕ</p>
+        <p class="eyebrow" id="form-caption">НОВОЕ СОБЫТИЕ</p>
         <h2 id="form-title">Создать мероприятие</h2>
       </div>
       <span class="plus" aria-hidden="true">+</span>
@@ -29,6 +29,12 @@
         required
         autocomplete="off"
       />
+      <label for="description">Описание мероприятия</label>
+      <textarea id="description" name="description" rows="4" maxlength="10000"
+        placeholder="О чём мероприятие, кому будет полезно и что ждёт участников"></textarea>
+      <label for="venue_address">Место проведения</label>
+      <input id="venue_address" name="venue_address" type="text" maxlength="250"
+        placeholder="Город, адрес и площадка" />
       <div class="organizer-field">
         <label for="organization_id">Организация-организатор</label>
         <select
@@ -71,9 +77,24 @@
           />
         </div>
       </div>
+      <div class="dates">
+        <div>
+          <label for="start_time">Время начала</label>
+          <input id="start_time" name="start_time" type="time" required />
+        </div>
+        <div>
+          <label for="end_time">Время окончания</label>
+          <input id="end_time" name="end_time" type="time" required />
+        </div>
+      </div>
       <p class="hint" id="date-hint">
-        Для однодневного события укажите одинаковые даты.
+        Для однодневного события укажите одинаковые даты. Время — местное, по месту проведения.
+        При редактировании время можно оставить пустым или указать начало и окончание вместе.
       </p>
+      <label for="capacity">Вместимость</label>
+      <input id="capacity" name="capacity" type="number" min="1" max="2147483647"
+        step="1" value="5000" required aria-describedby="capacity-hint" />
+      <p class="hint" id="capacity-hint">Максимальное число подтверждённых участников.</p>
       <label for="registration_fee">Стоимость участия</label>
       <div class="amount">
         <input
@@ -103,8 +124,9 @@
         <span id="submit-label">Создать мероприятие</span
         ><span aria-hidden="true">↗</span>
       </button>
+      <button id="cancel-edit" class="text-button" type="button" hidden>Отменить редактирование</button>
       <p class="form-note">
-        После сохранения событие появится в списке справа.
+        После сохранения изменения появятся в списке справа.
       </p>
     </form>
     <p class="hint"><a href="/organizers">Добавить организацию</a></p>

@@ -1,8 +1,7 @@
 """Operations for talks, called by API views."""
 
-from ...common.database import connect, insert
 from ..schemas import Talk
-from .crud import delete_row, list_rows, read_row, update_row
+from .crud import create_row, delete_row, list_rows, read_row, update_row
 
 
 def list_talks(
@@ -12,14 +11,11 @@ def list_talks(
     limit: int = 20,
     offset: int = 0,
 ):
-    return list_rows(
-        "talks", Talk, ["talk_id"], "title", q, sort, descending, limit, offset
-    )
+    return list_rows("talks", Talk, ["talk_id"], q, sort, descending, limit, offset)
 
 
 def create_talk(payload: Talk):
-    with connect() as conn:
-        return insert(conn, "talks", payload.model_dump())
+    return create_row("talks", payload)
 
 
 def get_talk(key: str):

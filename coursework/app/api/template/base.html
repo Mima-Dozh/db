@@ -27,8 +27,12 @@
       <p id="session-message" role="status">Проверяем сессию…</p>
       <div id="workspace" hidden>
         <nav class="page-nav" aria-label="Разделы кабинета">
+          <a href="/catalog" {% if script == 'catalog' %}aria-current="page"{% endif %}>Запись на мероприятия</a>
           <a href="/events" {% if script == 'events' %}aria-current="page"{% endif %}>Мероприятия</a>
-          <a href="/organizers" {% if script == 'organizations' %}aria-current="page"{% endif %}>Организации</a>
+          <a href="/organizers" {% if entity == 'organizations' %}aria-current="page"{% endif %}>Организации</a>
+          {% for key, label in [('participants', 'Участники'), ('rooms', 'Залы'), ('sections', 'Секции'), ('talks', 'Доклады'), ('registrations', 'Заявки и билеты'), ('finance', 'Оплаты и возвраты'), ('reports', 'Отчёты')] %}
+          <a href="/manage/{{ key }}" {% if entity == key %}aria-current="page"{% endif %}>{{ label }}</a>
+          {% endfor %}
         </nav>
       {% endif %}
 

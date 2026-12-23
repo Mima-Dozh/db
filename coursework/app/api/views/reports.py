@@ -1,10 +1,21 @@
 """HTTP routes for reports."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Query
 
 from ..procedures import reports as procedures
 
 router = APIRouter()
+
+
+@router.get("/finance/{entity}", tags=["reports"])
+def finance(
+    entity: Literal["payments", "refunds", "tickets"],
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+):
+    return procedures.finance(entity, limit, offset)
 
 
 @router.get("/reports", tags=["reports"])

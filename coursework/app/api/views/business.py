@@ -10,12 +10,12 @@ from ..schemas import Cancellation, Capacity, Confirmation, Program, Registratio
 router = APIRouter()
 
 
-@router.post("/registrations", status_code=201, tags=["business"])
+@router.post("/registrations", status_code=201, tags=["conferences"])
 def register(payload: Registration):
     return procedures.register(payload)
 
 
-@router.get("/registrations", tags=["business"])
+@router.get("/registrations", tags=["conferences"])
 def registrations(
     conference_id: Optional[int] = None,
     status: Optional[str] = None,
@@ -25,21 +25,21 @@ def registrations(
     return procedures.registrations(conference_id, status, limit, offset)
 
 
-@router.post("/registrations/{cid}/{pid}/confirm", tags=["business"])
+@router.post("/registrations/{cid}/{pid}/confirm", tags=["conferences"])
 def confirm(cid: int, pid: int, payload: Confirmation):
     return procedures.confirm(cid, pid, payload)
 
 
-@router.post("/registrations/{cid}/{pid}/cancel", tags=["business"])
+@router.post("/registrations/{cid}/{pid}/cancel", tags=["conferences"])
 def cancel(cid: int, pid: int, payload: Cancellation):
     return procedures.cancel(cid, pid, payload)
 
 
-@router.put("/conferences/{cid}/capacity", tags=["business"])
+@router.put("/conferences/{cid}/capacity", tags=["conferences"])
 def capacity(cid: int, payload: Capacity):
     return procedures.capacity(cid, payload)
 
 
-@router.post("/program", tags=["business"], status_code=201)
+@router.post("/program", tags=["conferences"], status_code=201)
 def program(payload: Program):
     return procedures.program(payload)

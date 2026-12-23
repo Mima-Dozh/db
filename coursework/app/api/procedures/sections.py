@@ -1,8 +1,7 @@
 """Operations for sections, called by API views."""
 
-from ...common.database import connect, insert
 from ..schemas import Section
-from .crud import delete_row, list_rows, read_row, update_row
+from .crud import create_row, delete_row, list_rows, read_row, update_row
 
 
 def list_sections(
@@ -16,7 +15,6 @@ def list_sections(
         "sections",
         Section,
         ["conference_id", "section_no"],
-        "title",
         q,
         sort,
         descending,
@@ -26,8 +24,7 @@ def list_sections(
 
 
 def create_section(payload: Section):
-    with connect() as conn:
-        return insert(conn, "sections", payload.model_dump())
+    return create_row("sections", payload)
 
 
 def get_section(key: str):

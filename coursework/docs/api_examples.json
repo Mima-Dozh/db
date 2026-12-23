@@ -1,6 +1,6 @@
 {
   "participant": {"full_name": "Тестовый участник", "email": "demo@example.org", "organization": "Университет"},
-  "conference": {"title": "Демонстрационная конференция", "starts_on": "2028-06-01", "ends_on": "2028-06-01", "registration_fee": 1500},
+  "conference": {"title": "Демонстрационная конференция", "starts_on": "2028-06-01", "ends_on": "2028-06-01", "start_time": "09:00", "end_time": "18:00", "description": "Доклады и практические занятия", "venue_address": "Москва, конференц-зал", "capacity": 100, "registration_fee": 1500},
   "registration": {"conference_id": 9, "participant_id": 649},
   "confirmation": {"amount": 1500},
   "cancellation": {"reason": "Изменение планов"},

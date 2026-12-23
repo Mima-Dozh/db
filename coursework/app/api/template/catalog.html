@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="intro">
+  <p class="eyebrow">ВСТРЕЧАЙТЕСЬ. УЧИТЕСЬ. ОБЩАЙТЕСЬ.</p>
+  <h1>Найдите своё<br />мероприятие<span class="accent">.</span></h1>
+  <p class="lead">Выберите событие и запишитесь в один клик.</p>
+</div>
+<section aria-labelledby="catalog-title">
+  <div class="section-heading">
+    <h2 id="catalog-title">Предстоящие мероприятия</h2>
+    <button id="refresh-catalog" class="text-button" type="button">Обновить</button>
+  </div>
+  <p class="hint">При записи организатор получит имя и email из вашего аккаунта.
+    Заявка ожидает подтверждения организатором; место и билет появятся после подтверждения.
+    Оплата на этой странице не принимается.</p>
+  <p id="catalog-message" class="list-message" role="status" aria-live="polite"></p>
+  <ul id="catalog-list" class="event-list" aria-label="Доступные мероприятия"></ul>
+  <button id="catalog-more" class="more-button" type="button" hidden>Показать ещё</button>
+</section>
+{% endblock %}

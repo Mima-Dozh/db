@@ -1,8 +1,7 @@
 """Operations for organizations, called by API views."""
 
-from ...common.database import connect, insert
 from ..schemas import Organization
-from .crud import delete_row, list_rows, read_row, update_row
+from .crud import create_row, delete_row, list_rows, read_row, update_row
 
 
 def list_organizations(
@@ -16,7 +15,6 @@ def list_organizations(
         "organizations",
         Organization,
         ["organization_id"],
-        "name",
         q,
         sort,
         descending,
@@ -26,8 +24,7 @@ def list_organizations(
 
 
 def create_organization(payload: Organization):
-    with connect() as conn:
-        return insert(conn, "organizations", payload.model_dump())
+    return create_row("organizations", payload)
 
 
 def get_organization(key: str):

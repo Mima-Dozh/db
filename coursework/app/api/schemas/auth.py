@@ -16,7 +16,7 @@ class Login(BaseModel):
 
 class Signup(Login):
     name: str = Field(min_length=1, max_length=150)
-    password: SecretStr = Field(min_length=12, max_length=128)
+    password: SecretStr = Field(min_length=8, max_length=14)
 
     @field_validator("name", mode="before")
     @classmethod

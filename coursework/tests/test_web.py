@@ -16,14 +16,14 @@ def test_web_page_and_assets(anonymous_client):
     assert "Создать мероприятие" in page.text
     assert "Организация-организатор" in page.text
     assert 'href="/organizers"' in page.text
-    assert 'id="organization-form"' not in page.text
+    assert 'id="record-form"' not in page.text
     assert 'id="auth-form"' not in page.text
     for path in (
         "/static/styles.css",
         "/static/events.js",
         "/static/auth.js",
         "/static/common.js",
-        "/static/organizations.js",
+        "/static/manage.js",
     ):
         assert client.get(path).status_code == 200
     assert "/" not in client.get("/openapi.json").json()["paths"]
@@ -35,7 +35,8 @@ def test_web_page_and_assets(anonymous_client):
         ("/login", "auth-form", "auth.js"),
         ("/register", "auth-form", "auth.js"),
         ("/events", "event-form", "events.js"),
-        ("/organizers", "organization-form", "organizations.js"),
+        ("/organizers", "record-form", "manage.js"),
+        ("/manage/organizations", "record-form", "manage.js"),
     ],
 )
 def test_separate_pages(anonymous_client, path, form_id, script):
@@ -49,6 +50,9 @@ def test_separate_pages(anonymous_client, path, form_id, script):
     assert response.headers["cache-control"] == "no-store"
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert path not in anonymous_client.get("/openapi.json").json()["paths"]
+    if path in ("/organizers", "/manage/organizations"):
+        assert 'data-entity="organizations"' in response.text
+        assert 'href="/organizers" aria-current="page"' in response.text
     if path == "/register":
         assert 'id="account-confirm"' in response.text
     if path == "/login":

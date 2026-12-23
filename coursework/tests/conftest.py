@@ -14,7 +14,7 @@ def test_identity():
     with TestClient(app) as client:
         response = client.post('/auth/register', headers={'X-Requested-With': 'conference-app'}, json={
             'name': 'Test operator', 'email': uuid.uuid4().hex + '@example.org',
-            'password': secrets.token_urlsafe(24),
+            'password': secrets.token_urlsafe(9),
         })
         assert response.status_code == 201, response.text
         identity = response.json()

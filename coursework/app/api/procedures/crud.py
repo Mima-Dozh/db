@@ -3,12 +3,20 @@
 from fastapi import HTTPException
 from psycopg import sql
 
-from ...common.database import connect, table_ident
+from ...common.database import connect
 from ...common.queries import load_sql
 
 
-def key_where(keys, key):
-    """Разобрать ID (или составной ключ секции) и собрать условие WHERE."""
+def fetch_row(statement, parameters):
+    with connect() as conn:
+        row = conn.execute(statement, parameters).fetchone()
+    if row is None:
+        raise HTTPException(404, "Объект не найден")
+    return row
+
+
+def parse_key(keys, key):
+    """Разобрать ID (или составной ключ секции) в параметры SQL-запроса."""
     try:
         values = [int(part) for part in key.split(":")]
         if len(values) != len(keys) or min(values) < 1:
@@ -17,11 +25,10 @@ def key_where(keys, key):
         raise HTTPException(
             422, "Ключ: положительный ID; для секции conference_id:section_no"
         )
-    conditions = [sql.SQL("{} = %s").format(sql.Identifier(column)) for column in keys]
-    return sql.SQL(" AND ").join(conditions), values
+    return {f"key_{column}": value for column, value in zip(keys, values)}
 
 
-def list_rows(table, model, keys, search_field, q, sort, descending, limit, offset):
+def list_rows(table, model, keys, q, sort, descending, limit, offset):
     if sort not in list(model.model_fields) + keys:
         raise HTTPException(422, "Неизвестное поле сортировки")
     # Первичный ключ задаёт стабильный порядок при одинаковых значениях sort.
@@ -31,58 +38,27 @@ def list_rows(table, model, keys, search_field, q, sort, descending, limit, offs
         sql.SQL("{} {}").format(sql.Identifier(column), direction)
         for column in order_columns
     )
-    search_condition = sql.SQL("{} ILIKE %s").format(sql.Identifier(search_field))
-    search_pattern = "%" + q + "%"
-    statement = sql.SQL(load_sql("queries/crud/list")).format(
-        table=table_ident(table), search_condition=search_condition, order_by=order_by
-    )
-    count_statement = sql.SQL(load_sql("queries/crud/count")).format(
-        table_ident(table), search_condition
-    )
-    with connect() as conn:
-        items = conn.execute(statement, (search_pattern, limit, offset)).fetchall()
-        total = conn.execute(count_statement, (search_pattern,)).fetchone()["n"]
-    return {"items": items, "total": total, "limit": limit, "offset": offset}
+    statement = sql.SQL(load_sql(f"api/{table}/list")).format(order_by=order_by)
+    return fetch_row(statement, {"q": q, "limit": limit, "offset": offset})
+
+
+def create_row(table, payload):
+    return fetch_row(load_sql(f"api/{table}/insert"), payload.model_dump())
 
 
 def read_row(table, keys, key):
-    where, values = key_where(keys, key)
-    with connect() as conn:
-        row = conn.execute(
-            sql.SQL(load_sql("queries/crud/read")).format(table_ident(table), where),
-            values,
-        ).fetchone()
-    if row is None:
-        raise HTTPException(404, "Объект не найден")
-    return row
+    return fetch_row(load_sql(f"api/{table}/read"), parse_key(keys, key))
 
 
 def update_row(table, keys, key, payload):
-    where, values = key_where(keys, key)
+    key_parameters = parse_key(keys, key)
     data = payload.model_dump()
-    for column, value in zip(keys, values):
-        if column in data and data[column] != value:
+    for column in keys:
+        if column in data and data[column] != key_parameters[f"key_{column}"]:
             raise HTTPException(422, "Изменение первичного ключа запрещено")
-    assignments = sql.SQL(", ").join(
-        sql.SQL("{} = %s").format(sql.Identifier(column)) for column in data
-    )
-    statement = sql.SQL(load_sql("queries/crud/update")).format(
-        table_ident(table), assignments, where
-    )
-    with connect() as conn:
-        row = conn.execute(statement, list(data.values()) + values).fetchone()
-    if row is None:
-        raise HTTPException(404, "Объект не найден")
-    return row
+    return fetch_row(load_sql(f"api/{table}/update"), data | key_parameters)
 
 
 def delete_row(table, keys, key):
-    where, values = key_where(keys, key)
-    with connect() as conn:
-        row = conn.execute(
-            sql.SQL(load_sql("queries/crud/delete")).format(table_ident(table), where),
-            values,
-        ).fetchone()
-    if row is None:
-        raise HTTPException(404, "Объект не найден")
+    row = fetch_row(load_sql(f"api/{table}/delete"), parse_key(keys, key))
     return {"deleted": row}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section id="management" data-entity="{{ entity }}">
+  <h1>{{ title }}</h1>
+  <p class="hint" id="manage-hint">Данные личного кабинета. Связанные записи выбираются из доступных вам списков.</p>
+  <p id="manage-message" role="status" aria-live="polite"></p>
+  <form id="record-form" class="form-card" hidden>
+    <h2 id="record-heading">Новая запись</h2>
+    <fieldset id="record-fields"></fieldset>
+    <button id="record-save" class="primary" type="submit">Сохранить</button>
+    <button id="record-cancel" class="text-button" type="button">Отменить редактирование</button>
+  </form>
+  {% if entity == 'participants' %}
+  <details>
+    <summary>Импорт участников из CSV</summary>
+    <p class="hint">Столбцы: full_name,email,organization. Первая строка — заголовок; до 500 участников. Ошибочные строки не мешают загрузке остальных.</p>
+    <input id="import-file" type="file" accept=".csv,text/csv" aria-label="CSV с участниками" />
+    <button id="import-button" class="text-button" type="button">Импортировать</button>
+    <pre id="import-result" aria-live="polite"></pre>
+  </details>
+  {% endif %}
+  <div class="manage-toolbar">
+    <label for="manage-search">Поиск по названию или имени</label>
+    <input id="manage-search" type="search" />
+    <label id="manage-choice-label" for="manage-choice" hidden>Раздел</label>
+    <select id="manage-choice" hidden></select>
+    <button id="manage-refresh" class="text-button" type="button">Обновить список</button>
+    <button id="sales-refresh" class="text-button" type="button" hidden>Пересчитать продажи</button>
+  </div>
+  <p class="hint">Широкую таблицу можно прокручивать по горизонтали. Дата и время отображаются в часовом поясе браузера.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Таблица записей">
+    <table id="records"></table>
+  </div>
+  <div class="manage-toolbar">
+    <button id="records-prev" class="text-button" type="button">Назад</button>
+    <span id="records-page"></span>
+    <button id="records-next" class="text-button" type="button">Далее</button>
+  </div>
+</section>
+{% endblock %}

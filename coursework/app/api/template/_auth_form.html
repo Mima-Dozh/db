@@ -20,15 +20,15 @@
       id="account-password"
       name="password"
       type="password"
-      maxlength="128"
-      minlength="{{ 12 if registering else 1 }}"
+      maxlength="{{ 14 if registering else 128 }}"
+      minlength="{{ 8 if registering else 1 }}"
       autocomplete="{{ 'new-password' if registering else 'current-password' }}"
       required
       aria-describedby="password-hint"
     />
     <p id="password-hint" class="hint">
       {% if registering %}
-      От 12 до 128 символов. Используйте длинный уникальный пароль.
+      От 8 до 14 символов. Используйте уникальный пароль.
       {% else %}
       Введите пароль от вашего аккаунта.
       {% endif %}
@@ -36,7 +36,7 @@
 
     {% if registering %}
     <label for="account-confirm">Повторите пароль</label>
-    <input id="account-confirm" type="password" maxlength="128" autocomplete="new-password" required />
+    <input id="account-confirm" type="password" minlength="8" maxlength="14" autocomplete="new-password" required />
     {% endif %}
 
     <div id="auth-message" class="message" role="status" aria-live="polite" tabindex="-1" hidden></div>

@@ -1,4 +1,4 @@
-"""Conference operations API. OpenAPI: /docs and /openapi.json."""
+"""Conference operations API. Swagger: /swagger; schema: /openapi.json."""
 
 from pathlib import Path
 
@@ -11,19 +11,21 @@ from fastapi.staticfiles import StaticFiles
 from .api.views import (
     auth,
     business,
+    catalog,
     conferences,
     organizations,
     participants,
     reports,
     rooms,
     sections,
-    system,
     talks,
     web,
 )
 from .common.auth import require_user
 
 app = FastAPI(
+    docs_url="/swagger",
+    swagger_ui_oauth2_redirect_url="/swagger/oauth2-redirect",
     title="Организация конференций",
     version="1.0.0",
     description=(
@@ -52,6 +54,17 @@ async def privacy_headers(request: Request, call_next):
 @app.exception_handler(psycopg.Error)
 def database_error(request, exc):
     state = exc.sqlstate or ""
+    business_errors = {
+        "P1001": (404, "Конференция не найдена"),
+        "P1002": (404, "Регистрация не найдена"),
+        "P1003": (404, "Участник не найден"),
+        "P1004": (422, "Доклад относится к другой секции"),
+        "P1005": (409, "Запись на это мероприятие закрыта"),
+        "P1006": (409, "Свободных мест больше нет"),
+    }
+    if state in business_errors:
+        status, message = business_errors[state]
+        return JSONResponse(status_code=status, content={"detail": message})
     if state == "P0002":
         status, message = 404, "Объект не найден"
     elif state == "42501":
@@ -83,6 +96,7 @@ def validation_error(request: Request, exc):
 
 # Register the static import path before the dynamic participant key route.
 app.include_router(auth.router)
+app.include_router(catalog.router, dependencies=[Depends(require_user)])
 app.include_router(participants.router, dependencies=[Depends(require_user)])
 app.include_router(conferences.router, dependencies=[Depends(require_user)])
 app.include_router(organizations.router, dependencies=[Depends(require_user)])
@@ -91,7 +105,6 @@ app.include_router(sections.router, dependencies=[Depends(require_user)])
 app.include_router(talks.router, dependencies=[Depends(require_user)])
 app.include_router(business.router, dependencies=[Depends(require_user)])
 app.include_router(reports.router, dependencies=[Depends(require_user)])
-app.include_router(system.router)
 app.include_router(web.router)
 app.mount(
     "/static",

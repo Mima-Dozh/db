@@ -17,7 +17,7 @@ def accounts(admin):
     def create():
         client = TestClient(app)
         clients.append(client)
-        payload = {'name': 'Пользователь', 'email': uuid.uuid4().hex + '@example.org', 'password': secrets.token_urlsafe(24)}
+        payload = {'name': 'Пользователь', 'email': uuid.uuid4().hex + '@example.org', 'password': secrets.token_urlsafe(9)}
         response = client.post('/auth/register', json=payload, headers={'X-Requested-With': 'conference-app'})
         assert response.status_code == 201
         data = response.json()
@@ -84,10 +84,10 @@ def test_duplicate_registration_and_password_redaction(accounts):
     client, payload, _ = accounts()
     headers = {'X-Requested-With': 'conference-app'}
     assert client.post('/auth/register', json=payload, headers=headers).status_code == 409
-    invalid = client.post('/auth/register', json={**payload, 'password': 'secret_42'}, headers=headers)
+    invalid = client.post('/auth/register', json={**payload, 'password': 'short42'}, headers=headers)
     assert invalid.status_code == 422
     assert all('input' not in error for error in invalid.json()['detail'])
-    assert 'secret_42' not in invalid.text
+    assert 'short42' not in invalid.text
 
 
 def test_rate_limit(accounts, monkeypatch):
