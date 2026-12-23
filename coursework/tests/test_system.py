@@ -6,7 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import psycopg
 import pytest
-from app.main import connect
+from app.common.database import connect
+from app.common.auth_context import current_user_id
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -163,8 +164,9 @@ def test_all_reports_and_refresh(client):
 def test_last_seat_two_connections(admin,scenario):
     cid,pids=scenario
     barrier=threading.Barrier(2)
+    user_id = current_user_id.get()
     def worker(pid):
-        with connect() as c:
+        with connect(user_id=user_id) as c:
             barrier.wait(timeout=10)
             try:
                 c.execute('SELECT lab1.confirm_registration(%s,%s,100)',(cid,pid));c.commit()
@@ -243,8 +245,9 @@ def test_talk_crud_and_concurrent_program_limit(admin,client,scenario):
     assert client.put(f'/talks/{tid}',json={**payload,'duration_minutes':30}).status_code==200
     assert client.delete(f'/talks/{tid}').status_code==200
     barrier=threading.Barrier(2)
+    user_id = current_user_id.get()
     def add_talk(i):
-        with connect() as c:
+        with connect(user_id=user_id) as c:
             barrier.wait(timeout=10)
             try:
                 c.execute("INSERT INTO lab1.talks(conference_id,section_no,speaker_id,title,duration_minutes) VALUES (%s,1,%s,%s,40)",(cid,pid,'Concurrent '+str(i)))

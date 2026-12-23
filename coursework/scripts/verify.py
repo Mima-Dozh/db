@@ -30,11 +30,14 @@ def main():
             migrate(through='001_labs.sql')
             def snapshot():
                 with psycopg.connect(env['ADMIN_DATABASE_URL']) as c:
-                    return {table:c.execute(sql.SQL("SELECT to_jsonb(t)-'fee_due' FROM lab1.{} t ORDER BY to_jsonb(t)-'fee_due'").format(sql.Identifier(table))).fetchall()
+                    return {table:c.execute(sql.SQL("SELECT to_jsonb(t)-'fee_due'-'organization_id'-'owner_id' FROM lab1.{} t ORDER BY to_jsonb(t)-'fee_due'-'organization_id'-'owner_id'").format(sql.Identifier(table))).fetchall()
                             for table in ('conferences','rooms','participants','registrations','sections','talks')}
             original=snapshot()
             migrate()
             assert original==snapshot(), 'Migration changed legacy data'
+            with psycopg.connect(env['ADMIN_DATABASE_URL']) as c:
+                assert c.execute('SELECT count(*) FROM lab1.conferences WHERE organization_id IS NOT NULL').fetchone()[0] == 0, 'Migration assigned an invented organizer'
+                assert c.execute('SELECT count(*) FROM lab1.conferences WHERE owner_id IS NOT NULL').fetchone()[0] == 0, 'Migration assigned a legacy conference to a new account'
             (ROOT/'results').mkdir(exist_ok=True)
             (ROOT/'results/migration_check.json').write_text(json.dumps({'unchanged':True,'tables':{k:len(v) for k,v in original.items()}},indent=2))
             migrate()  # repeat must do nothing

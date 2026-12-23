@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#214d3d" />
+    <title>{{ title }} — Точка встречи</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/common.js" defer></script>
+    <script src="/static/{{ script }}.js" defer></script>
+  </head>
+  <body data-private="{{ 'true' if private else 'false' }}">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Точка встречи — главная">
+        <span class="brand-mark" aria-hidden="true">т.</span>точка встречи
+      </a>
+      <div class="account-controls">
+        <span id="account-name" class="workspace">Кабинет организатора</span>
+        <button id="logout-button" class="text-button" type="button" hidden>
+          Выйти
+        </button>
+      </div>
+    </header>
+    <main>
+      {% if private %}
+      <p id="session-message" role="status">Проверяем сессию…</p>
+      <div id="workspace" hidden>
+        <nav class="page-nav" aria-label="Разделы кабинета">
+          <a href="/events" {% if script == 'events' %}aria-current="page"{% endif %}>Мероприятия</a>
+          <a href="/organizers" {% if script == 'organizations' %}aria-current="page"{% endif %}>Организации</a>
+        </nav>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+
+      {% if private %}
+      </div>
+      {% endif %}
+      <footer>
+        <span>Точка встречи</span><span>Большие идеи собирают людей.</span>
+      </footer>
+    </main>
+  </body>
+</html>

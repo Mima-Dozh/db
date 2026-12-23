@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="intro">
+  <p class="eyebrow">ВАШИ ОРГАНИЗАТОРЫ</p>
+  <h1>Организации</h1>
+  <p class="lead">
+    Создавайте организации и выбирайте их при создании мероприятий.
+  </p>
+</div>
+<div class="layout">
+  <section
+    class="form-card organization-card"
+    aria-labelledby="organization-title"
+  >
+    <div class="section-heading">
+      <h2 id="organization-title">Создать организацию</h2>
+    </div>
+    <form id="organization-form">
+      <label for="organization-name">Название организации</label>
+      <input
+        id="organization-name"
+        name="name"
+        type="text"
+        maxlength="200"
+        required
+        autocomplete="organization"
+      />
+      <label for="organization-email"
+        >Контактный email · необязательно</label
+      >
+      <input
+        id="organization-email"
+        name="contact_email"
+        type="email"
+        maxlength="254"
+        autocomplete="email"
+      />
+      <p class="hint">
+        Новая организация появится в списке организаторов.
+      </p>
+      <div
+        id="organization-message"
+        class="message"
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+        hidden
+      ></div>
+      <button class="primary" id="organization-submit" type="submit">
+        Создать организацию
+      </button>
+    </form>
+  </section>
+  <section class="events-panel" aria-labelledby="organizations-title">
+    <div class="list-heading">
+      <h2 id="organizations-title">Мои организации</h2>
+      <button
+        id="refresh-organizations"
+        class="text-button"
+        type="button"
+      >
+        Обновить
+      </button>
+    </div>
+    <p
+      id="list-message"
+      class="list-message"
+      role="status"
+      aria-live="polite"
+    ></p>
+    <ul
+      id="organization-list"
+      class="event-list"
+      aria-label="Мои организации"
+    ></ul>
+    <button id="more-button" class="more-button" type="button" hidden>
+      Показать ещё
+    </button>
+  </section>
+</div>
+{% endblock %}

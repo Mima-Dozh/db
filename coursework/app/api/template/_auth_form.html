@@ -1,0 +1,48 @@
+<section class="form-card auth-card" aria-labelledby="auth-title">
+  <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+  <h1 id="auth-title">{{ 'Создать аккаунт' if registering else 'Добро пожаловать' }}</h1>
+  <p class="hint">Войдите, чтобы управлять своими мероприятиями и организациями.</p>
+  <nav class="auth-tabs" aria-label="Доступ к аккаунту">
+    <a href="/login" {% if not registering %}aria-current="page"{% endif %}>Вход</a>
+    <a href="/register" {% if registering %}aria-current="page"{% endif %}>Регистрация</a>
+  </nav>
+  <form id="auth-form" data-mode="{{ 'register' if registering else 'login' }}">
+    {% if registering %}
+    <label for="account-full-name">Ваше имя</label>
+    <input id="account-full-name" name="name" maxlength="150" autocomplete="name" required />
+    {% endif %}
+
+    <label for="account-email">Email</label>
+    <input id="account-email" name="email" type="email" maxlength="254" autocomplete="username" required />
+
+    <label for="account-password">Пароль</label>
+    <input
+      id="account-password"
+      name="password"
+      type="password"
+      maxlength="128"
+      minlength="{{ 12 if registering else 1 }}"
+      autocomplete="{{ 'new-password' if registering else 'current-password' }}"
+      required
+      aria-describedby="password-hint"
+    />
+    <p id="password-hint" class="hint">
+      {% if registering %}
+      От 12 до 128 символов. Используйте длинный уникальный пароль.
+      {% else %}
+      Введите пароль от вашего аккаунта.
+      {% endif %}
+    </p>
+
+    {% if registering %}
+    <label for="account-confirm">Повторите пароль</label>
+    <input id="account-confirm" type="password" maxlength="128" autocomplete="new-password" required />
+    {% endif %}
+
+    <div id="auth-message" class="message" role="status" aria-live="polite" tabindex="-1" hidden></div>
+    <button id="auth-submit" class="primary" type="submit" disabled>
+      {{ 'Зарегистрироваться' if registering else 'Войти' }}
+    </button>
+  </form>
+  <p class="hint">Каждый пользователь видит только свои данные.</p>
+</section>

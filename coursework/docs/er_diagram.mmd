@@ -1,4 +1,10 @@
 erDiagram
+    users o|--o{ conferences : "владелец"
+    users o|--o{ organizations : "владелец"
+    users o|--o{ participants : "владелец"
+    users o|--o{ rooms : "владелец"
+    users ||--o{ sessions : "сессии"
+    organizations o|--o{ conferences : "организует"
     conferences ||--|| conference_settings : "настройки"
     conferences ||--o{ registrations : "регистрации"
     participants ||--o{ registrations : "участие M:N"
@@ -9,8 +15,30 @@ erDiagram
     rooms ||--o{ sections : "размещение"
     sections ||--o{ talks : "доклады"
     participants ||--o{ talks : "докладчик"
+    users {
+        bigint user_id PK
+        varchar name
+        varchar email UK
+        text password_hash
+        timestamptz created_at
+    }
+    sessions {
+        char token_hash PK
+        bigint user_id FK
+        text csrf_token
+        timestamptz expires_at
+        timestamptz created_at
+    }
+    organizations {
+        bigint organization_id PK
+        bigint owner_id FK
+        varchar name
+        varchar contact_email
+    }
     conferences {
         bigint conference_id PK
+        bigint owner_id FK
+        bigint organization_id FK
         varchar title
         date starts_on
         date ends_on
@@ -23,6 +51,7 @@ erDiagram
     }
     participants {
         bigint participant_id PK
+        bigint owner_id FK
         varchar full_name
         varchar email UK
         varchar organization
@@ -56,6 +85,7 @@ erDiagram
     }
     rooms {
         bigint room_id PK
+        bigint owner_id FK
         varchar venue_address UK
         varchar room_name UK
         integer capacity

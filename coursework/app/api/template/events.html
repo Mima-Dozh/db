@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="intro">
+  <p class="eyebrow">ПЛАНИРУЙТЕ. СОБИРАЙТЕ. ВДОХНОВЛЯЙТЕ.</p>
+  <h1>Всё начинается<br />со встречи<span class="accent">.</span></h1>
+  <p class="lead">
+    Создайте мероприятие и задайте главное —<br class="desktop-break" />
+    название, даты и стоимость участия.
+  </p>
+</div>
+<div class="layout">
+  <section class="form-card" aria-labelledby="form-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">НОВОЕ СОБЫТИЕ</p>
+        <h2 id="form-title">Создать мероприятие</h2>
+      </div>
+      <span class="plus" aria-hidden="true">+</span>
+    </div>
+    <form id="event-form">
+      <label for="title">Название мероприятия</label>
+      <input
+        id="title"
+        name="title"
+        type="text"
+        placeholder="Например, Конференция о технологиях"
+        maxlength="200"
+        required
+        autocomplete="off"
+      />
+      <div class="organizer-field">
+        <label for="organization_id">Организация-организатор</label>
+        <select
+          id="organization_id"
+          name="organization_id"
+          aria-describedby="organization-status"
+          disabled
+        >
+          <option value="">Не указан</option>
+        </select>
+        <p class="hint" id="organization-status" role="status">
+          Загружаем организации…
+        </p>
+        <button
+          class="text-button"
+          id="refresh-organizations"
+          type="button"
+        >
+          Обновить организации
+        </button>
+      </div>
+      <div class="dates">
+        <div>
+          <label for="starts_on">Дата начала</label
+          ><input
+            id="starts_on"
+            name="starts_on"
+            type="date"
+            required
+          />
+        </div>
+        <div>
+          <label for="ends_on">Дата окончания</label
+          ><input
+            id="ends_on"
+            name="ends_on"
+            type="date"
+            required
+            aria-describedby="date-hint"
+          />
+        </div>
+      </div>
+      <p class="hint" id="date-hint">
+        Для однодневного события укажите одинаковые даты.
+      </p>
+      <label for="registration_fee">Стоимость участия</label>
+      <div class="amount">
+        <input
+          id="registration_fee"
+          name="registration_fee"
+          type="number"
+          min="0"
+          max="1000000"
+          step="0.01"
+          value="0"
+          required
+          aria-describedby="fee-hint"
+        /><span aria-hidden="true">₽</span>
+      </div>
+      <p class="hint" id="fee-hint">
+        Оставьте 0, если участие бесплатное.
+      </p>
+      <div
+        id="form-message"
+        class="message"
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+        hidden
+      ></div>
+      <button class="primary" id="submit-button" type="submit">
+        <span id="submit-label">Создать мероприятие</span
+        ><span aria-hidden="true">↗</span>
+      </button>
+      <p class="form-note">
+        После сохранения событие появится в списке справа.
+      </p>
+    </form>
+    <p class="hint"><a href="/organizers">Добавить организацию</a></p>
+  </section>
+  <section class="events-panel" aria-labelledby="events-title">
+    <div class="list-heading">
+      <div>
+        <p class="eyebrow">ВАШ КАЛЕНДАРЬ</p>
+        <h2 id="events-title">
+          Мероприятия
+          <span id="event-count" class="count" hidden></span>
+        </h2>
+      </div>
+      <button id="refresh-button" class="text-button" type="button">
+        Обновить
+      </button>
+    </div>
+    <p class="list-note">Последние созданные события</p>
+    <p
+      id="list-message"
+      class="list-message"
+      role="status"
+      aria-live="polite"
+    >
+      Загружаем мероприятия…
+    </p>
+    <ul
+      id="event-list"
+      class="event-list"
+      aria-label="Последние мероприятия"
+    ></ul>
+    <button id="more-button" class="more-button" type="button" hidden>
+      Показать ещё
+    </button>
+  </section>
+</div>
+{% endblock %}
