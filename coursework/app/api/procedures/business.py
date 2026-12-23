@@ -5,12 +5,13 @@ from typing import Optional
 from fastapi import HTTPException
 
 from ...common.database import connect, insert
+from ...common.queries import load_sql
 from ..schemas import Cancellation, Capacity, Confirmation, Program, Registration
 
 
 def require_conference(conn, cid):
     conference = conn.execute(
-        "SELECT 1 FROM lab1.conferences WHERE conference_id=%s", (cid,)
+        load_sql("queries/business/find_conference"), (cid,)
     ).fetchone()
     if conference is None:
         raise HTTPException(404, "Конференция не найдена")
@@ -19,10 +20,7 @@ def require_conference(conn, cid):
 def require_registration(conn, cid, pid):
     require_conference(conn, cid)
     registration = conn.execute(
-        """
-        SELECT 1 FROM lab1.registrations
-        WHERE conference_id = %s AND participant_id = %s
-        """,
+        load_sql("queries/business/find_registration"),
         (cid, pid),
     ).fetchone()
     if registration is None:
@@ -33,13 +31,13 @@ def register(payload: Registration):
     with connect() as conn:
         require_conference(conn, payload.conference_id)
         participant = conn.execute(
-            "SELECT 1 FROM lab1.participants WHERE participant_id=%s",
+            load_sql("queries/business/find_participant"),
             (payload.participant_id,),
         ).fetchone()
         if participant is None:
             raise HTTPException(404, "Участник не найден")
         conn.execute(
-            "SELECT lab1.register_participant(%s,%s)",
+            load_sql("queries/business/register"),
             (payload.conference_id, payload.participant_id),
         )
     return {"status": "registered", **payload.model_dump()}
@@ -55,13 +53,7 @@ def registrations(
         raise HTTPException(422, "Неизвестный статус")
     with connect() as conn:
         return conn.execute(
-            """
-            SELECT * FROM lab1.registration_details
-            WHERE (%s::bigint IS NULL OR conference_id = %s)
-              AND (%s::text IS NULL OR status = %s)
-            ORDER BY registered_at DESC, conference_id, participant_id
-            LIMIT %s OFFSET %s
-            """,
+            load_sql("queries/business/list_registrations"),
             (conference_id, conference_id, status, status, limit, offset),
         ).fetchall()
 
@@ -70,7 +62,7 @@ def confirm(cid: int, pid: int, payload: Confirmation):
     with connect() as conn:
         require_registration(conn, cid, pid)
         result = conn.execute(
-            "SELECT lab1.confirm_registration(%s,%s,%s) AS ticket_id",
+            load_sql("queries/business/confirm"),
             (cid, pid, payload.amount),
         ).fetchone()
     return result
@@ -79,16 +71,14 @@ def confirm(cid: int, pid: int, payload: Confirmation):
 def cancel(cid: int, pid: int, payload: Cancellation):
     with connect() as conn:
         require_registration(conn, cid, pid)
-        conn.execute(
-            "SELECT lab1.cancel_registration(%s,%s,%s)", (cid, pid, payload.reason)
-        )
+        conn.execute(load_sql("queries/business/cancel"), (cid, pid, payload.reason))
     return {"status": "cancelled"}
 
 
 def capacity(cid: int, payload: Capacity):
     with connect() as conn:
         require_conference(conn, cid)
-        conn.execute("SELECT lab1.set_capacity(%s,%s)", (cid, payload.capacity))
+        conn.execute(load_sql("queries/business/set_capacity"), (cid, payload.capacity))
     return payload.model_dump()
 
 

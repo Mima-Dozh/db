@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from psycopg import sql
 
 from ...common.database import connect, table_ident
+from ...common.queries import load_sql
 
 
 def key_where(keys, key):
@@ -32,15 +33,10 @@ def list_rows(table, model, keys, search_field, q, sort, descending, limit, offs
     )
     search_condition = sql.SQL("{} ILIKE %s").format(sql.Identifier(search_field))
     search_pattern = "%" + q + "%"
-    statement = sql.SQL("""
-        SELECT * FROM {table}
-        WHERE {search_condition}
-        ORDER BY {order_by}
-        LIMIT %s OFFSET %s
-    """).format(
+    statement = sql.SQL(load_sql("queries/crud/list")).format(
         table=table_ident(table), search_condition=search_condition, order_by=order_by
     )
-    count_statement = sql.SQL("SELECT count(*) AS n FROM {} WHERE {}").format(
+    count_statement = sql.SQL(load_sql("queries/crud/count")).format(
         table_ident(table), search_condition
     )
     with connect() as conn:
@@ -53,7 +49,7 @@ def read_row(table, keys, key):
     where, values = key_where(keys, key)
     with connect() as conn:
         row = conn.execute(
-            sql.SQL("SELECT * FROM {} WHERE {}").format(table_ident(table), where),
+            sql.SQL(load_sql("queries/crud/read")).format(table_ident(table), where),
             values,
         ).fetchone()
     if row is None:
@@ -70,7 +66,7 @@ def update_row(table, keys, key, payload):
     assignments = sql.SQL(", ").join(
         sql.SQL("{} = %s").format(sql.Identifier(column)) for column in data
     )
-    statement = sql.SQL("UPDATE {} SET {} WHERE {} RETURNING *").format(
+    statement = sql.SQL(load_sql("queries/crud/update")).format(
         table_ident(table), assignments, where
     )
     with connect() as conn:
@@ -84,9 +80,7 @@ def delete_row(table, keys, key):
     where, values = key_where(keys, key)
     with connect() as conn:
         row = conn.execute(
-            sql.SQL("DELETE FROM {} WHERE {} RETURNING *").format(
-                table_ident(table), where
-            ),
+            sql.SQL(load_sql("queries/crud/delete")).format(table_ident(table), where),
             values,
         ).fetchone()
     if row is None:

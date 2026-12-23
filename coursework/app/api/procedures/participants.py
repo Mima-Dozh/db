@@ -4,6 +4,7 @@ import psycopg
 from pydantic import ValidationError
 
 from ...common.database import connect, insert
+from ...common.queries import load_sql
 from ..schemas import Batch, Participant
 from .crud import delete_row, list_rows, read_row, update_row
 
@@ -13,7 +14,7 @@ def batch_import(payload: Batch):
     rejected = []
     with connect() as conn:
         # Start the outer transaction; each imported row uses a savepoint.
-        conn.execute("SELECT 1")
+        conn.execute(load_sql("queries/system/begin_transaction"))
         for i, row in enumerate(payload.rows, 1):
             try:
                 value = Participant.model_validate(row)

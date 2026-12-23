@@ -1,0 +1,4 @@
+GRANT
+INSERT,
+UPDATE,
+DELETE ON lab1.{} TO {};

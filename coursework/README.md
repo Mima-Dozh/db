@@ -92,6 +92,7 @@ docker compose run --rm init python scripts/benchmark.py
 - `app/api/schemas/` — модели входных данных и валидация, сгруппированные по сущностям.
 - `app/api/procedures/` — операции ручек: работа с БД, транзакции, импорт и отчёты; `crud.py` содержит общие операции с записями.
 - `app/common/database.py` — подключение к БД и вставка записей.
+- `app/common/queries.py` — загрузка SQL-файлов; запросы приложения находятся в `sql/queries/`, служебных скриптов — в `sql/scripts/`. Правила параметризации описаны в `sql/README.md`.
 - `app/api/template/` — отдельные HTML-страницы `login.html`, `register.html`, `events.html`, `organizations.html`; общая разметка находится в `base.html`, поля авторизации — в `_auth_form.html`. Страницы собираются Jinja2; маршруты заданы в `app/api/views/web.py`.
 - `app/api/template/static/common.js` — запросы к API, сессия, выход и общие функции интерфейса; `auth.js`, `events.js`, `organizations.js` — логика соответствующих страниц. Общие стили находятся в `static/styles.css`.
 - `sql/migrations/001_labs.sql` — копия исходной схемы и данных ЛР1 + дополнение ЛР2.
@@ -108,7 +109,7 @@ docker compose run --rm init python scripts/benchmark.py
 
 ## Читаемость кода и проверки
 
-Путь запроса: `views` принимает HTTP-параметры, `schemas` проверяет входные данные, `procedures` выполняет операцию, `common/database.py` открывает соединение с БД. Общие SQL-операции находятся в `procedures/crud.py`; ручки каждой сущности объявлены явно.
+Путь запроса: `views` принимает HTTP-параметры, `schemas` проверяет входные данные, `procedures` выполняет операцию, `common/database.py` открывает соединение с БД. Общие операции с записями находятся в `procedures/crud.py`, тексты запросов — в `sql/queries/`; ручки каждой сущности объявлены явно.
 
 Python-код приложения форматируется Ruff 0.14.10 (настройки в `ruff.toml`), CSS/JavaScript — Prettier 3.7.4 (настройки в `.prettierrc.json`). Это инструменты разработки, серверу они не нужны:
 

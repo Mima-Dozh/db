@@ -1,0 +1,3 @@
+UPDATE {}
+SET {}
+WHERE {} RETURNING *;
