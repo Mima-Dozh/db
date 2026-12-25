@@ -1,4 +1,4 @@
-................................................................................................................Last seat, independent connections: ['23514', 'committed']
+......................................................................................................................................Last seat, independent connections: ['23514', 'committed']
 ..Unprotected check-then-write: sold 2 seats with capacity 1
 ..............
 =============================== warnings summary ===============================
@@ -11,4 +11,4 @@ tests/test_organizations.py::test_unknown_organizer_rejected
     return self.__pydantic_serializer__.to_python(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-128 passed, 4 warnings in 4.84s
+150 passed, 4 warnings in 4.66s

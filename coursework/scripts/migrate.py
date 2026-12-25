@@ -5,19 +5,22 @@ import os
 from pathlib import Path
 
 import psycopg
+from migration_sql import load_functions, load_migration
 from query_files import load_sql
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def migrate(dsn=None, through=None):
+    functions = load_functions(ROOT / "sql/functions")
     with psycopg.connect(dsn or os.environ["ADMIN_DATABASE_URL"]) as conn:
         conn.execute(load_sql("maintenance/migrate/lock"))
         conn.execute(load_sql("maintenance/migrate/create_history"))
         for path in sorted((ROOT / "sql/migrations").glob("*.sql")):
             if through and path.name > through:
                 continue
-            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            source = load_migration(path, functions)
+            digest = hashlib.sha256(source).hexdigest()
             row = conn.execute(
                 load_sql("maintenance/migrate/find_version"), (path.name,)
             ).fetchone()
@@ -25,7 +28,7 @@ def migrate(dsn=None, through=None):
                 if row[0] != digest:
                     raise RuntimeError("Applied migration was changed: " + path.name)
                 continue
-            conn.execute(path.read_text())
+            conn.execute(source.decode("utf-8"))
             conn.execute(
                 load_sql("maintenance/migrate/record_version"), (path.name, digest)
             )
