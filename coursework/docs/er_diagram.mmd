@@ -4,7 +4,7 @@ config:
     theme: neutral
 ---
 erDiagram
-    %% PostgreSQL lab1, migrations 001-010. Composite UK groups are noted on fields.
+    %% PostgreSQL lab1, migrations 001-011. Composite UK groups are noted on fields.
     users o|--o{ conferences : "владелец"
     users o|--o{ organizations : "владелец"
     users o|--o{ participants : "владелец"
@@ -13,8 +13,9 @@ erDiagram
     users o|--o{ registrations : "запись из аккаунта"
     organizations o|--o{ conferences : "организует"
     conferences ||--|| conference_settings : "настройки"
-    conferences ||--o{ registrations : "регистрации"
-    participants ||--o{ registrations : "участие M:N"
+    %% Связь конференций и участников реализована через registrations двумя связями 1:N.
+    conferences ||--o{ registrations : "регистрации конференции (1:N)"
+    participants ||--o{ registrations : "регистрации участника (1:N)"
     registrations ||--o| payments : "оплата"
     payments ||--o| refunds : "полный возврат"
     registrations ||--o| tickets : "действующий билет"
@@ -67,7 +68,7 @@ erDiagram
         varchar email UK "UK1: NULLS NOT DISTINCT"
         varchar organization
     }
-    registrations {
+    registrations["registrations (связующая таблица)"] {
         bigint conference_id PK,FK,UK "UK1: conference_id + user_id"
         bigint participant_id PK,FK
         bigint user_id FK,UK "UK1; nullable для ручных записей"
@@ -117,11 +118,6 @@ erDiagram
         bigint speaker_id FK
         varchar title
         integer duration_minutes
-    }
-    auth_rate_limits {
-        text key PK
-        integer attempts
-        timestamptz window_start
     }
     audit_log {
         bigint audit_id PK

@@ -1,4 +1,14 @@
-.......................Last seat, independent connections: ['23514', 'committed']
+................................................................................................................Last seat, independent connections: ['23514', 'committed']
 ..Unprotected check-then-write: sold 2 seats with capacity 1
-......
-31 passed in 0.42s
+..............
+=============================== warnings summary ===============================
+tests/test_auth.py::test_ownership_for_conferences_organizations_and_reports
+tests/test_organizations.py::test_organization_hosts_multiple_conferences_and_cannot_be_deleted
+tests/test_organizations.py::test_assign_organizer_to_existing_conference
+tests/test_organizations.py::test_unknown_organizer_rejected
+  /usr/local/lib/python3.11/site-packages/pydantic/main.py:475: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `decimal` - serialized value may not be as expected [field_name='registration_fee', input_value=0, input_type=int])
+    return self.__pydantic_serializer__.to_python(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+128 passed, 4 warnings in 4.84s

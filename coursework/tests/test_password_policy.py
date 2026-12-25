@@ -10,7 +10,6 @@ from app.api.procedures.auth import PASSWORDS
 
 @pytest.mark.parametrize("length,status", [(7, 422), (8, 201), (14, 201), (15, 422)])
 def test_signup_password_length(anonymous_client, admin, length, status):
-    admin.execute("DELETE FROM auth_rate_limits")
     password = secrets.token_hex(8)[:length]
     email = uuid.uuid4().hex + "@example.org"
     response = anonymous_client.post(
@@ -30,7 +29,6 @@ def test_signup_password_length(anonymous_client, admin, length, status):
 
 
 def test_existing_long_password_still_allows_login(anonymous_client, admin):
-    admin.execute("DELETE FROM auth_rate_limits")
     email = uuid.uuid4().hex + "@example.org"
     password = secrets.token_urlsafe(24)
     admin.execute(

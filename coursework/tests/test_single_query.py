@@ -31,7 +31,12 @@ def main_queries(monkeypatch, client):
             return self.connection.execute(query, parameters)
 
     for module_name in (
-        "crud",
+        "conferences",
+        "organizations",
+        "rooms",
+        "sections",
+        "talks",
+        "catalog",
         "business",
         "participants",
         "reports",

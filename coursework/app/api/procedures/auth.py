@@ -15,27 +15,10 @@ PASSWORDS = PasswordHasher()
 DUMMY_HASH = PASSWORDS.hash(secrets.token_urlsafe(32))
 SESSION_SECONDS = 12 * 60 * 60
 COOKIE_NAME = "conference_session"
-MAX_AUTH_ATTEMPTS = 30
 
 
 def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
-
-
-def throttle(client_host, action):
-    key = digest(action + ":" + client_host)
-    with connect() as conn:
-        conn.execute(load_sql("api/auth/delete_old_limits"))
-        row = conn.execute(
-            load_sql("api/auth/record_attempt"),
-            (key,),
-        ).fetchone()
-    if row["attempts"] > MAX_AUTH_ATTEMPTS:
-        raise HTTPException(
-            429,
-            "Слишком много попыток. Попробуйте через 15 минут.",
-            headers={"Retry-After": "900"},
-        )
 
 
 def new_session(conn, user, old_token=None):

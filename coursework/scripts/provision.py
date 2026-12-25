@@ -47,7 +47,7 @@ def provision():
                 sql.Identifier(role)
             )
         )
-        for table in ("users", "sessions", "auth_rate_limits"):
+        for table in ("users", "sessions"):
             conn.execute(
                 sql.SQL(load_sql("maintenance/provision/grant_write")).format(
                     sql.Identifier(table), sql.Identifier(role)

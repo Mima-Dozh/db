@@ -24,9 +24,6 @@ def set_session(response, token):
 
 @router.post("/register", status_code=201, dependencies=[Depends(auth_form_request)])
 def register(payload: Signup, request: Request, response: Response):
-    procedures.throttle(
-        request.client.host if request.client else "unknown", "register"
-    )
     token, result = procedures.register(
         payload, request.cookies.get(procedures.COOKIE_NAME)
     )
@@ -36,7 +33,6 @@ def register(payload: Signup, request: Request, response: Response):
 
 @router.post("/login", dependencies=[Depends(auth_form_request)])
 def login(payload: Login, request: Request, response: Response):
-    procedures.throttle(request.client.host if request.client else "unknown", "login")
     token, result = procedures.login(
         payload, request.cookies.get(procedures.COOKIE_NAME)
     )

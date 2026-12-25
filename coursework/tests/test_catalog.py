@@ -10,7 +10,6 @@ from app.main import app
 
 @pytest.fixture
 def attendee(admin):
-    admin.execute("DELETE FROM auth_rate_limits")
     with TestClient(app) as visitor:
         response = visitor.post(
             "/auth/register",

@@ -10,8 +10,6 @@ from app.api.procedures import auth
 
 @pytest.fixture
 def accounts(admin):
-    # Rate-limit state is isolated per test, within the disposable test database.
-    admin.execute('DELETE FROM auth_rate_limits')
     clients = []
 
     def create():
@@ -90,15 +88,17 @@ def test_duplicate_registration_and_password_redaction(accounts):
     assert 'short42' not in invalid.text
 
 
-def test_rate_limit(accounts, monkeypatch):
-    client, _, _ = accounts()
-    monkeypatch.setattr(auth, 'MAX_AUTH_ATTEMPTS', 2)
+def test_login_after_repeated_bad_credentials(accounts, admin):
+    assert admin.execute("SELECT to_regclass('lab1.auth_rate_limits')").fetchone()[0] is None
+    client, credentials, _ = accounts()
     headers = {'X-Requested-With': 'conference-app'}
     payload = {'email': 'unknown@example.org', 'password': 'incorrect'}
-    assert client.post('/auth/login', json=payload, headers=headers).status_code == 401
-    assert client.post('/auth/login', json=payload, headers=headers).status_code == 401
-    limited = client.post('/auth/login', json=payload, headers=headers)
-    assert limited.status_code == 429 and limited.headers['retry-after'] == '900'
+    for _ in range(31):
+        assert client.post('/auth/login', json=payload, headers=headers).status_code == 401
+    response = client.post('/auth/login', json={
+        'email': credentials['email'], 'password': credentials['password'],
+    }, headers=headers)
+    assert response.status_code == 200
 
 
 def test_ownership_for_conferences_organizations_and_reports(accounts):
