@@ -1,6 +1,23 @@
-......................................................................................................................................Last seat, independent connections: ['23514', 'committed']
+..............................................................F.............................................................................Last seat, independent connections: ['committed', '23514']
 ..Unprotected check-then-write: sold 2 seats with capacity 1
 ..............
+=================================== FAILURES ===================================
+_ test_existing_migration_checksum_is_preserved[002_business.sql-1eeaadaf063fc3a6ac1c8dcb5a5043d4073063dd9401b00ef965ca0fc6f4e1af] _
+
+name = '002_business.sql'
+checksum = '1eeaadaf063fc3a6ac1c8dcb5a5043d4073063dd9401b00ef965ca0fc6f4e1af'
+
+    @pytest.mark.parametrize("name,checksum", ORIGINAL_CHECKSUMS.items())
+    def test_existing_migration_checksum_is_preserved(name, checksum):
+        functions = load_functions(ROOT / "sql/functions")
+        source = load_migration(ROOT / "sql/migrations" / name, functions)
+>       assert hashlib.sha256(source).hexdigest() == checksum
+E       AssertionError: assert 'eb4cd5992b14...43fc04a65c480' == '1eeaadaf063f...5ca0fc6f4e1af'
+E         
+E         - 1eeaadaf063fc3a6ac1c8dcb5a5043d4073063dd9401b00ef965ca0fc6f4e1af
+E         + eb4cd5992b1490ca715a9c9d6f7a0ae6cffebf9576fbc26066343fc04a65c480
+
+tests/test_migration_sql.py:29: AssertionError
 =============================== warnings summary ===============================
 tests/test_auth.py::test_ownership_for_conferences_organizations_and_reports
 tests/test_organizations.py::test_organization_hosts_multiple_conferences_and_cannot_be_deleted
@@ -11,4 +28,6 @@ tests/test_organizations.py::test_unknown_organizer_rejected
     return self.__pydantic_serializer__.to_python(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-150 passed, 4 warnings in 4.66s
+=========================== short test summary info ============================
+FAILED tests/test_migration_sql.py::test_existing_migration_checksum_is_preserved[002_business.sql-1eeaadaf063fc3a6ac1c8dcb5a5043d4073063dd9401b00ef965ca0fc6f4e1af]
+1 failed, 155 passed, 4 warnings in 5.52s

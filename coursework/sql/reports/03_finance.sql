@@ -17,6 +17,8 @@ coalesce(cash.gross,0) AS gross,coalesce(cash.refunded,0) AS refunded,
 coalesce(cash.gross,0)-coalesce(cash.refunded,0) AS net,
 round(100.0*program.minutes/nullif(program.available,0),2) AS program_fill_pct,
 coalesce(program.empty_sections,0) AS empty_sections
-FROM lab1.conferences c LEFT JOIN reg USING(conference_id)
-LEFT JOIN cash USING(conference_id) LEFT JOIN program USING(conference_id)
+FROM lab1.conferences c
+LEFT JOIN reg USING(conference_id)
+LEFT JOIN cash USING(conference_id)
+LEFT JOIN program USING(conference_id)
 ORDER BY c.conference_id;

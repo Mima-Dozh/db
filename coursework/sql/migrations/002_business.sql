@@ -15,6 +15,7 @@ CREATE TABLE conference_settings (
  seats_used integer NOT NULL DEFAULT 0 CHECK(seats_used BETWEEN 0 AND capacity)
 );
 INSERT INTO conference_settings(conference_id, capacity) SELECT conference_id,5000 FROM conferences;
+
 CREATE TABLE payments (
  payment_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  conference_id bigint NOT NULL,
@@ -24,6 +25,7 @@ CREATE TABLE payments (
  UNIQUE(conference_id,participant_id),
  FOREIGN KEY(conference_id,participant_id) REFERENCES registrations ON DELETE RESTRICT
 );
+
 CREATE TABLE refunds (
  refund_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  payment_id bigint NOT NULL UNIQUE REFERENCES payments ON DELETE RESTRICT,
@@ -31,6 +33,7 @@ CREATE TABLE refunds (
  reason text NOT NULL CHECK(btrim(reason)<>''),
  refunded_at timestamptz NOT NULL DEFAULT current_timestamp
 );
+
 CREATE TABLE tickets (
  ticket_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  conference_id bigint NOT NULL,
@@ -39,6 +42,7 @@ CREATE TABLE tickets (
  UNIQUE(conference_id,participant_id),
  FOREIGN KEY(conference_id,participant_id) REFERENCES registrations ON DELETE RESTRICT
 );
+
 CREATE TABLE audit_log (
  audit_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  entity text NOT NULL, operation text NOT NULL,
@@ -46,6 +50,7 @@ CREATE TABLE audit_log (
  actor text NOT NULL DEFAULT session_user,
  old_data jsonb, new_data jsonb
 );
+
 -- include-function: 002_business.audit_change
 CREATE TRIGGER registration_audit AFTER INSERT OR UPDATE OR DELETE ON registrations
 FOR EACH ROW EXECUTE FUNCTION audit_change();
@@ -84,17 +89,20 @@ SELECT r.*,p.full_name,p.email,c.title,c.starts_on,t.ticket_id
 FROM registrations r JOIN participants p USING(participant_id)
 JOIN conferences c USING(conference_id)
 LEFT JOIN tickets t USING(conference_id,participant_id);
+
 CREATE VIEW section_load AS
 SELECT s.conference_id,s.section_no,s.title,count(t.talk_id) AS talks,
 coalesce(sum(t.duration_minutes),0) AS talk_minutes,
 extract(epoch FROM(s.ends_at-s.starts_at))/60 AS available_minutes
 FROM sections s LEFT JOIN talks t USING(conference_id,section_no)
 GROUP BY s.conference_id,s.section_no;
+
 CREATE MATERIALIZED VIEW daily_sales AS
 SELECT (p.paid_at AT TIME ZONE 'Europe/Moscow')::date AS day,p.conference_id,
 count(*) AS payments,sum(p.amount) AS gross,coalesce(sum(r.amount),0) AS refunded,
 sum(p.amount)-coalesce(sum(r.amount),0) AS net
 FROM payments p LEFT JOIN refunds r USING(payment_id)
 GROUP BY 1,2;
+
 CREATE UNIQUE INDEX daily_sales_key ON daily_sales(day,conference_id);
 -- include-function: 002_business.refresh_sales

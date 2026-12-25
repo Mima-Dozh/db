@@ -16,11 +16,6 @@ CREATE TABLE sessions (
 );
 CREATE INDEX sessions_expiry_idx ON sessions(expires_at);
 CREATE INDEX sessions_user_idx ON sessions(user_id);
-CREATE TABLE auth_rate_limits (
-    key text PRIMARY KEY,
-    attempts integer NOT NULL,
-    window_start timestamptz NOT NULL DEFAULT current_timestamp
-);
 
 -- No automatic assignment of historical data to a newly registered account.
 ALTER TABLE organizations ADD COLUMN owner_id bigint REFERENCES users
