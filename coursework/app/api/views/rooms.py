@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query
 
 from ..procedures import rooms as procedures
 from ..schemas import Room
+from ..schemas.patch import RoomPatch
 
 router = APIRouter()
 
@@ -37,3 +38,8 @@ def update_room(key: str, payload: Room):
 @router.delete("/rooms/{key}", tags=["rooms"], name="DELETE_rooms")
 def delete_room(key: str):
     return procedures.delete_room(key)
+
+
+@router.patch("/rooms/{key}", tags=["rooms"], name="PATCH_rooms")
+def patch_room(key: str, payload: RoomPatch):
+    return procedures.patch_room(key, payload)

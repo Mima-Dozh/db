@@ -1,1 +1,2 @@
-SELECT confirm_registration(%s, %s, 2000);
+SELECT
+    confirm_registration (%s, %s, 2000);

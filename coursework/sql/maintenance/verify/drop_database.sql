@@ -1,2 +1,2 @@
 DROP DATABASE {} WITH (
-                                   FORCE);
+    FORCE);

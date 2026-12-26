@@ -1,1 +1,2 @@
-SELECT version();
+SELECT
+    version();

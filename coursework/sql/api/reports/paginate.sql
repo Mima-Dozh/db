@@ -1,3 +1,2 @@
 {query}
-LIMIT %s
-OFFSET %s;
+LIMIT %s OFFSET %s;

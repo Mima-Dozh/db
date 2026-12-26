@@ -1,11 +1,14 @@
 """Operations for conferences, called by API views."""
 
 from fastapi import HTTPException
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
 from psycopg import sql
 
 from ...common.database import connect
 from ...common.queries import load_sql
 from ..schemas import Conference
+from ..schemas.patch import ConferencePatch
 
 
 def _parse_key(key: str):
@@ -86,3 +89,31 @@ def delete_conference(key: str):
     if row is None:
         raise HTTPException(404, "Объект не найден")
     return {"deleted": row}
+
+
+def patch_conference(key: str, payload: ConferencePatch):
+    parameters = _parse_key(key)
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(422, "Передайте хотя бы одно поле")
+    if "capacity" in changes and changes["capacity"] is None:
+        raise HTTPException(422, "Вместимость нельзя очистить")
+    with connect() as conn:
+        current = conn.execute(load_sql("api/conferences/lock"), parameters).fetchone()
+        if current is None:
+            raise HTTPException(404, "Объект не найден")
+        values = {field: current[field] for field in Conference.model_fields}
+        try:
+            data = Conference.model_validate(values | changes).model_dump()
+        except ValidationError as exc:
+            raise RequestValidationError([
+                {**error, "loc": ("body", *error["loc"])}
+                for error in exc.errors()
+            ]) from exc
+        # The capacity operation is independent: don't rewrite it when omitted.
+        if "capacity" not in changes:
+            data["capacity"] = None
+        row = conn.execute(
+            load_sql("api/conferences/update"), data | parameters
+        ).fetchone()
+    return row

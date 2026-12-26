@@ -1,1 +1,2 @@
-SELECT lab1.refresh_sales();
+SELECT
+    lab1.refresh_sales ();

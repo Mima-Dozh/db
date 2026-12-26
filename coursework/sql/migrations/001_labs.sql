@@ -1,6 +1,6 @@
 -- Источник: lab1/schema.sql
-
 CREATE SCHEMA lab1;
+
 SET LOCAL search_path TO lab1, public;
 
 CREATE TABLE conferences (
@@ -31,10 +31,7 @@ CREATE TABLE participants (
     email varchar(254) NOT NULL,
     CONSTRAINT uq_participants_email UNIQUE (email),
     CONSTRAINT ck_participants_name CHECK (full_name <> ''),
-    CONSTRAINT ck_participants_email CHECK (
-        email = lower(email)
-        AND email ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
-    )
+    CONSTRAINT ck_participants_email CHECK (email = lower(email) AND email ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$')
 );
 
 CREATE TABLE registrations (
@@ -43,13 +40,9 @@ CREATE TABLE registrations (
     registered_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status varchar(20) NOT NULL DEFAULT 'registered',
     CONSTRAINT pk_registrations PRIMARY KEY (conference_id, participant_id),
-    CONSTRAINT fk_registrations_conference FOREIGN KEY (conference_id)
-        REFERENCES conferences (conference_id) ON DELETE CASCADE,
-    CONSTRAINT fk_registrations_participant FOREIGN KEY (participant_id)
-        REFERENCES participants (participant_id) ON DELETE RESTRICT,
-    CONSTRAINT ck_registrations_status CHECK (
-        status IN ('registered', 'confirmed', 'cancelled')
-    )
+    CONSTRAINT fk_registrations_conference FOREIGN KEY (conference_id) REFERENCES conferences (conference_id) ON DELETE CASCADE,
+    CONSTRAINT fk_registrations_participant FOREIGN KEY (participant_id) REFERENCES participants (participant_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_registrations_status CHECK (status IN ('registered', 'confirmed', 'cancelled'))
 );
 
 CREATE TABLE sections (
@@ -61,10 +54,8 @@ CREATE TABLE sections (
     ends_at timestamptz NOT NULL,
     CONSTRAINT pk_sections PRIMARY KEY (conference_id, section_no),
     CONSTRAINT uq_sections_title UNIQUE (conference_id, title),
-    CONSTRAINT fk_sections_conference FOREIGN KEY (conference_id)
-        REFERENCES conferences (conference_id) ON DELETE CASCADE,
-    CONSTRAINT fk_sections_room FOREIGN KEY (room_id)
-        REFERENCES rooms (room_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_sections_conference FOREIGN KEY (conference_id) REFERENCES conferences (conference_id) ON DELETE CASCADE,
+    CONSTRAINT fk_sections_room FOREIGN KEY (room_id) REFERENCES rooms (room_id) ON DELETE RESTRICT,
     CONSTRAINT ck_sections_no CHECK (section_no > 0),
     CONSTRAINT ck_sections_title CHECK (title <> ''),
     CONSTRAINT ck_sections_time CHECK (ends_at > starts_at)
@@ -77,10 +68,8 @@ CREATE TABLE talks (
     speaker_id bigint NOT NULL,
     title varchar(250) NOT NULL,
     duration_minutes integer NOT NULL,
-    CONSTRAINT fk_talks_section FOREIGN KEY (conference_id, section_no)
-        REFERENCES sections (conference_id, section_no) ON DELETE CASCADE,
-    CONSTRAINT fk_talks_speaker FOREIGN KEY (speaker_id)
-        REFERENCES participants (participant_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_talks_section FOREIGN KEY (conference_id, section_no) REFERENCES sections (conference_id, section_no) ON DELETE CASCADE,
+    CONSTRAINT fk_talks_speaker FOREIGN KEY (speaker_id) REFERENCES participants (participant_id) ON DELETE RESTRICT,
     CONSTRAINT ck_talks_title CHECK (title <> ''),
     CONSTRAINT ck_talks_duration CHECK (duration_minutes BETWEEN 5 AND 180)
 );
@@ -88,21 +77,19 @@ CREATE TABLE talks (
 -- Источник: lab1/data.sql
 SET LOCAL search_path TO lab1, public;
 
-INSERT INTO conferences
-    (conference_id, title, starts_on, ends_on, registration_fee)
-VALUES
-    (1, 'Конференция 1', '2026-10-15', '2026-10-16', 1500.00),
+INSERT INTO conferences (conference_id, title, starts_on, ends_on, registration_fee)
+    VALUES (1, 'Конференция 1', '2026-10-15', '2026-10-16', 1500.00),
     (2, 'Конференция 2', '2026-11-10', '2026-11-12', 2500.00),
     (3, 'Конференция 3', '2026-12-01', '2026-12-01', 0.00);
 
-INSERT INTO rooms (room_id, venue_address, room_name, capacity) VALUES
-    (1, 'ул 1', '1', 80),
+INSERT INTO rooms (room_id, venue_address, room_name, capacity)
+    VALUES (1, 'ул 1', '1', 80),
     (2, 'ул 1', '2', 40),
     (3, 'ул 2', '1', 120),
     (4, 'ул 2', '3', 200);
 
-INSERT INTO participants (participant_id, full_name, email) VALUES
-    (1, 'Анна Смирнова', 'anna@example.org'),
+INSERT INTO participants (participant_id, full_name, email)
+    VALUES (1, 'Анна Смирнова', 'anna@example.org'),
     (2, 'Иван Петров', 'ivan@example.org'),
     (3, 'Мария Иванова', 'maria@example.org'),
     (4, 'Алексей Соколов', 'alexey@example.org'),
@@ -111,10 +98,8 @@ INSERT INTO participants (participant_id, full_name, email) VALUES
     (7, 'Ольга Морозова', 'olga@example.org'),
     (8, 'Павел Орлов', 'pavel@example.org');
 
-INSERT INTO registrations
-    (conference_id, participant_id, registered_at, status)
-VALUES
-    (1, 1, '2026-09-01 10:00:00+03', 'confirmed'),
+INSERT INTO registrations (conference_id, participant_id, registered_at, status)
+    VALUES (1, 1, '2026-09-01 10:00:00+03', 'confirmed'),
     (1, 2, '2026-09-02 11:00:00+03', 'confirmed'),
     (1, 3, '2026-09-03 12:00:00+03', 'registered'),
     (1, 4, '2026-09-04 13:00:00+03', 'cancelled'),
@@ -127,18 +112,16 @@ VALUES
     (3, 5, '2026-09-21 11:00:00+03', 'registered'),
     (3, 6, '2026-09-22 12:00:00+03', 'confirmed');
 
-INSERT INTO sections (conference_id, section_no, title, room_id, starts_at, ends_at) VALUES
-    (1, 1, 'Тема 1', 1, '2026-10-15 10:00:00+03', '2026-10-15 12:00:00+03'),
+INSERT INTO sections (conference_id, section_no, title, room_id, starts_at, ends_at)
+    VALUES (1, 1, 'Тема 1', 1, '2026-10-15 10:00:00+03', '2026-10-15 12:00:00+03'),
     (1, 2, 'Тема 2', 2, '2026-10-16 10:00:00+03', '2026-10-16 12:00:00+03'),
     (2, 1, 'Тема 3', 3, '2026-11-10 10:00:00+03', '2026-11-10 12:00:00+03'),
     (2, 2, 'Тема 4', 4, '2026-11-11 10:00:00+03', '2026-11-11 12:00:00+03'),
     (3, 1, 'Тема 5', 1, '2026-12-01 10:00:00+03', '2026-12-01 12:00:00+03'),
     (3, 2, 'Тема 6', 2, '2026-12-01 13:00:00+03', '2026-12-01 15:00:00+03');
 
-INSERT INTO talks
-    (talk_id, conference_id, section_no, speaker_id, title, duration_minutes)
-VALUES
-    (1, 1, 1, 1, 'Речь 1', 30),
+INSERT INTO talks (talk_id, conference_id, section_no, speaker_id, title, duration_minutes)
+    VALUES (1, 1, 1, 1, 'Речь 1', 30),
     (2, 1, 1, 2, 'Речь 2', 25),
     (3, 1, 2, 5, 'Речь 3', 40),
     (4, 2, 1, 3, 'Речь 4', 30),
@@ -147,59 +130,119 @@ VALUES
     (7, 3, 1, 6, 'Речь 7', 15),
     (8, 3, 1, 8, 'Речь 8', 20);
 
-SELECT setval(pg_get_serial_sequence('conferences', 'conference_id'), (SELECT max(conference_id) FROM conferences));
-SELECT setval(pg_get_serial_sequence('rooms', 'room_id'), (SELECT max(room_id) FROM rooms));
-SELECT setval(pg_get_serial_sequence('participants', 'participant_id'), (SELECT max(participant_id) FROM participants));
-SELECT setval(pg_get_serial_sequence('talks', 'talk_id'), (SELECT max(talk_id) FROM talks));
+SELECT
+    setval(pg_get_serial_sequence('conferences', 'conference_id'), (
+            SELECT
+                max(conference_id)
+            FROM conferences));
+
+SELECT
+    setval(pg_get_serial_sequence('rooms', 'room_id'), (
+            SELECT
+                max(room_id)
+            FROM rooms));
+
+SELECT
+    setval(pg_get_serial_sequence('participants', 'participant_id'), (
+            SELECT
+                max(participant_id)
+            FROM participants));
+
+SELECT
+    setval(pg_get_serial_sequence('talks', 'talk_id'), (
+            SELECT
+                max(talk_id)
+            FROM talks));
 
 -- Источник: lab2/data.sql
 -- 1.1. Расширяем исходную схему lab1, сохраняя все прежние записи.
 SET LOCAL search_path TO lab1, public;
+
 SET LOCAL TIME ZONE 'Europe/Moscow';
 
-
-ALTER TABLE participants ADD COLUMN organization varchar(200)
-    CHECK (organization IS NULL OR btrim(organization) <> '');
+ALTER TABLE participants
+    ADD COLUMN organization varchar(200) CHECK (organization IS NULL
+        OR btrim(organization) <> '');
 
 INSERT INTO participants (full_name, email, organization)
-SELECT 'Участник ' || n, 'lab2.participant.' || n || '@example.org',
-       CASE WHEN n % 4 = 0 THEN NULL
-            WHEN n % 2 = 0 THEN 'Университет' ELSE 'Исследовательский центр' END
-FROM generate_series(1, 40) AS g(n);
+SELECT
+    'Участник ' || n,
+    'lab2.participant.' || n || '@example.org',
+    CASE WHEN n % 4 = 0 THEN
+        NULL
+    WHEN n % 2 = 0 THEN
+        'Университет'
+    ELSE
+        'Исследовательский центр'
+    END
+FROM generate_series(1, 40) AS g (n);
 
-INSERT INTO conferences (title, starts_on, ends_on, registration_fee) VALUES
-    ('ЛР2: Инженерия данных', '2027-01-20', '2027-01-20', 3000),
+INSERT INTO conferences (title, starts_on, ends_on, registration_fee)
+    VALUES ('ЛР2: Инженерия данных', '2027-01-20', '2027-01-20', 3000),
     ('ЛР2: Открытая наука', '2027-02-20', '2027-02-20', 0),
     ('ЛР2: Надёжные системы', '2027-03-20', '2027-03-20', 4500),
     ('ЛР2: Будущая конференция', '2027-04-20', '2027-04-20', 2000);
 
 INSERT INTO registrations (conference_id, participant_id, registered_at, status)
-SELECT c.conference_id, p.participant_id,
-       (c.starts_on - 10 + (g.n % 5))::timestamp AT TIME ZONE 'Europe/Moscow',
-       CASE WHEN g.n % 5 = 0 THEN 'cancelled'
-            WHEN g.n % 3 = 0 THEN 'registered' ELSE 'confirmed' END
+SELECT
+    c.conference_id,
+    p.participant_id,
+    (c.starts_on - 10 + (g.n % 5))::timestamp AT TIME ZONE 'Europe/Moscow',
+    CASE WHEN g.n % 5 = 0 THEN
+        'cancelled'
+    WHEN g.n % 3 = 0 THEN
+        'registered'
+    ELSE
+        'confirmed'
+    END
 FROM conferences c
-CROSS JOIN generate_series(1, 30) AS g(n)
-JOIN participants p ON p.email = 'lab2.participant.' || g.n || '@example.org'
+    CROSS JOIN generate_series(1, 30) AS g (n)
+    JOIN participants p ON p.email = 'lab2.participant.' || g.n || '@example.org'
 WHERE c.title IN ('ЛР2: Инженерия данных', 'ЛР2: Открытая наука', 'ЛР2: Надёжные системы');
 
 INSERT INTO sections (conference_id, section_no, title, room_id, starts_at, ends_at)
-SELECT c.conference_id, g.n,
-       CASE g.n WHEN 1 THEN 'Практика' WHEN 2 THEN 'Исследования' ELSE 'Открытая дискуссия' END,
-       (SELECT min(room_id) FROM rooms),
-       (c.starts_on + time '09:00' + (g.n - 1) * interval '3 hours') AT TIME ZONE 'Europe/Moscow',
-       (c.starts_on + time '11:00' + (g.n - 1) * interval '3 hours') AT TIME ZONE 'Europe/Moscow'
-FROM conferences c CROSS JOIN generate_series(1, 3) AS g(n)
+SELECT
+    c.conference_id,
+    g.n,
+    CASE g.n
+    WHEN 1 THEN
+        'Практика'
+    WHEN 2 THEN
+        'Исследования'
+    ELSE
+        'Открытая дискуссия'
+    END,
+    (
+        SELECT
+            min(room_id)
+        FROM rooms),
+    (c.starts_on + time '09:00' + (g.n - 1) * interval '3 hours') AT TIME ZONE 'Europe/Moscow',
+    (c.starts_on + time '11:00' + (g.n - 1) * interval '3 hours') AT TIME ZONE 'Europe/Moscow'
+FROM conferences c
+    CROSS JOIN generate_series(1, 3) AS g (n)
 WHERE c.title IN ('ЛР2: Инженерия данных', 'ЛР2: Открытая наука', 'ЛР2: Надёжные системы');
 
-
 INSERT INTO talks (conference_id, section_no, speaker_id, title, duration_minutes)
-SELECT s.conference_id, s.section_no, p.participant_id,
-       'ЛР2: Доклад ' || s.section_no || '.' || g.n,
-       CASE WHEN s.section_no = 1 THEN CASE g.n WHEN 1 THEN 5 WHEN 2 THEN 35 ELSE 80 END
-            ELSE g.n * 15 END
-FROM sections s JOIN conferences c USING (conference_id)
-CROSS JOIN generate_series(1, 3) AS g(n)
-JOIN participants p ON p.email = 'lab2.participant.' || (g.n + 5) || '@example.org'
+SELECT
+    s.conference_id,
+    s.section_no,
+    p.participant_id,
+    'ЛР2: Доклад ' || s.section_no || '.' || g.n,
+    CASE WHEN s.section_no = 1 THEN
+        CASE g.n
+        WHEN 1 THEN
+            5
+        WHEN 2 THEN
+            35
+        ELSE
+            80
+        END
+    ELSE
+        g.n * 15
+    END
+FROM sections s
+    JOIN conferences c USING (conference_id)
+    CROSS JOIN generate_series(1, 3) AS g (n)
+    JOIN participants p ON p.email = 'lab2.participant.' || (g.n + 5) || '@example.org'
 WHERE c.title IN ('ЛР2: Инженерия данных', 'ЛР2: Открытая наука', 'ЛР2: Надёжные системы')
-  AND s.section_no <= 2;
+    AND s.section_no <= 2;

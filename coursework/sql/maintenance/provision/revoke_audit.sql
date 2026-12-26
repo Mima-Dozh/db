@@ -1,2 +1,1 @@
-REVOKE ALL ON lab1.audit_log
-FROM {};
+REVOKE ALL ON lab1.audit_log FROM {};

@@ -1,3 +1,4 @@
-SELECT 1
+SELECT
+    1
 FROM pg_roles
-WHERE rolname=%s;
+WHERE rolname = %s;

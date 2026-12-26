@@ -1,1 +1,2 @@
-SELECT lab1.import_participants(%s) AS result;
+SELECT
+    lab1.import_participants (%s) AS result;

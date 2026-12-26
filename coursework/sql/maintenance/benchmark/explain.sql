@@ -1,1 +1,5 @@
-EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) {query};
+EXPLAIN (
+    ANALYZE,
+    BUFFERS,
+    FORMAT JSON
+) {query};

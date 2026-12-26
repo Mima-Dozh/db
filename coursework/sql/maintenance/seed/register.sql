@@ -1,1 +1,2 @@
-SELECT register_participant(%s, %s);
+SELECT
+    register_participant (%s, %s);

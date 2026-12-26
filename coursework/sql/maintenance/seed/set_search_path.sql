@@ -1,1 +1,1 @@
-SET LOCAL search_path=lab1,public;
+SET LOCAL search_path = lab1, public;

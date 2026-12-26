@@ -1,3 +1,2 @@
-DELETE
-FROM lab1.sessions
-WHERE expires_at <= current_timestamp;
+DELETE FROM lab1.sessions
+WHERE expires_at <= CURRENT_TIMESTAMP;

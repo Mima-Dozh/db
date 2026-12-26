@@ -1,3 +1,5 @@
-SELECT to_jsonb(t) - %s::text[] AS row
+SELECT
+    to_jsonb (t) - %s::text[] AS row
 FROM lab1.{} t
-ORDER BY row;
+ORDER BY
+    ROW;

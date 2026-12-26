@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 import psycopg
-from migration_sql import load_functions, load_migration
+from migration_sql import compatible_checksums, load_functions, load_migration
 from query_files import load_sql
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ def migrate(dsn=None, through=None):
                 load_sql("maintenance/migrate/find_version"), (path.name,)
             ).fetchone()
             if row:
-                if row[0] != digest:
+                if row[0] not in compatible_checksums(path, source):
                     raise RuntimeError("Applied migration was changed: " + path.name)
                 continue
             conn.execute(source.decode("utf-8"))

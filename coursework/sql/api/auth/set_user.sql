@@ -1,1 +1,2 @@
-SELECT set_config('app.user_id', %s, false);
+SELECT
+    set_config('app.user_id', %s, FALSE);

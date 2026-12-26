@@ -1,1 +1,2 @@
-SELECT refresh_sales();
+SELECT
+    refresh_sales ();

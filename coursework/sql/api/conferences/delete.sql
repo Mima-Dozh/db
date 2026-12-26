@@ -1,9 +1,13 @@
-WITH locked AS MATERIALIZED (
-    SELECT conference_id
+WITH LOCKED AS MATERIALIZED (
+    SELECT
+        conference_id
     FROM lab1.conferences
     WHERE conference_id = %(key_conference_id)s
-    FOR UPDATE
-)
+    FOR UPDATE)
 DELETE FROM lab1.conferences
-WHERE (conference_id) IN (SELECT conference_id FROM locked)
-RETURNING *;
+WHERE (conference_id) IN (
+        SELECT
+            conference_id
+        FROM LOCKED)
+RETURNING
+    *;

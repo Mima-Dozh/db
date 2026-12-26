@@ -1,5 +1,7 @@
 """Expand versioned function definitions before hashing and executing migrations."""
 
+import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -58,3 +60,16 @@ def load_migration(path: Path, functions: dict[bytes, bytes]) -> bytes:
     if b"-- include-function:" in result:
         raise ValueError(f"Malformed function include in {path.name}")
     return result
+
+
+def compatible_checksums(path: Path, source: bytes) -> set[str]:
+    """Accept reviewed formatting aliases only for the exact formatted SQL."""
+    digest = hashlib.sha256(source).hexdigest()
+    accepted = {digest}
+    manifest_path = path.parent / "formatting_checksums.json"
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entry = manifest.get(path.name)
+        if entry and entry["formatted_sha256"] == digest:
+            accepted.update(entry["previous_sha256"])
+    return accepted

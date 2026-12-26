@@ -1,11 +1,14 @@
 """Operations for rooms, called by API views."""
 
 from fastapi import HTTPException
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
 from psycopg import sql
 
 from ...common.database import connect
 from ...common.queries import load_sql
 from ..schemas import Room
+from ..schemas.patch import RoomPatch
 
 
 def _parse_key(key: str):
@@ -86,3 +89,26 @@ def delete_room(key: str):
     if row is None:
         raise HTTPException(404, "Объект не найден")
     return {"deleted": row}
+
+
+def patch_room(key: str, payload: RoomPatch):
+    parameters = _parse_key(key)
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(422, "Передайте хотя бы одно поле")
+    with connect() as conn:
+        current = conn.execute(load_sql("api/rooms/lock"), parameters).fetchone()
+        if current is None:
+            raise HTTPException(404, "Объект не найден")
+        values = {field: current[field] for field in Room.model_fields}
+        try:
+            data = Room.model_validate(values | changes).model_dump()
+        except ValidationError as exc:
+            raise RequestValidationError([
+                {**error, "loc": ("body", *error["loc"])}
+                for error in exc.errors()
+            ]) from exc
+        row = conn.execute(
+            load_sql("api/rooms/update"), data | parameters
+        ).fetchone()
+    return row

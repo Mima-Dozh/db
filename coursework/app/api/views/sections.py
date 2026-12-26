@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query
 
 from ..procedures import sections as procedures
 from ..schemas import Section
+from ..schemas.patch import SectionPatch
 
 router = APIRouter()
 
@@ -37,3 +38,8 @@ def update_section(key: str, payload: Section):
 @router.delete("/sections/{key}", tags=["sections"], name="DELETE_sections")
 def delete_section(key: str):
     return procedures.delete_section(key)
+
+
+@router.patch("/sections/{key}", tags=["sections"], name="PATCH_sections")
+def patch_section(key: str, payload: SectionPatch):
+    return procedures.patch_section(key, payload)

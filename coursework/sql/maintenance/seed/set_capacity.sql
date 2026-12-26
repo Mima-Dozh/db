@@ -1,1 +1,2 @@
-SELECT set_capacity(%s, 1000);
+SELECT
+    set_capacity (%s, 1000);

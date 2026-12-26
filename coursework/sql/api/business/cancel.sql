@@ -1,1 +1,2 @@
-SELECT lab1.cancel_owned_registration(%s, %s, %s);
+SELECT
+    lab1.cancel_owned_registration (%s, %s, %s);

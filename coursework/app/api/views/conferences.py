@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query
 
 from ..procedures import conferences as procedures
 from ..schemas import Conference
+from ..schemas.patch import ConferencePatch
 
 router = APIRouter()
 
@@ -39,3 +40,8 @@ def update_conference(key: str, payload: Conference):
 @router.delete("/conferences/{key}", tags=["conferences"], name="DELETE_conferences")
 def delete_conference(key: str):
     return procedures.delete_conference(key)
+
+
+@router.patch("/conferences/{key}", tags=["conferences"], name="PATCH_conferences")
+def patch_conference(key: str, payload: ConferencePatch):
+    return procedures.patch_conference(key, payload)

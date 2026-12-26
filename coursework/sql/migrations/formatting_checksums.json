@@ -1,0 +1,57 @@
+{
+  "001_labs.sql": {
+    "formatted_sha256": "e590db6d396521c5d5b574a2892893d99bfbc369c79e5a553571ec9af948308e",
+    "previous_sha256": [
+      "fa80eade7ff17087e3522f97f29ac8932231705519c175c49889cad1a79cac08"
+    ]
+  },
+  "002_business.sql": {
+    "formatted_sha256": "74dbb0630f9aa8347bd868870e431bf89736fd4e52d290eabf354d1a2c45619a",
+    "previous_sha256": [
+      "eb4cd5992b1490ca715a9c9d6f7a0ae6cffebf9576fbc26066343fc04a65c480",
+      "1eeaadaf063fc3a6ac1c8dcb5a5043d4073063dd9401b00ef965ca0fc6f4e1af"
+    ]
+  },
+  "004_function_search_path.sql": {
+    "formatted_sha256": "1824a0fd13a67a6680498f655d38e4687eccd4eac0e1bfdd5d2599c98c1ca03a",
+    "previous_sha256": [
+      "5c43bb77c30fd935efa24839513275234b4ae710135d1ae6e5aeb77f5b03fb4a"
+    ]
+  },
+  "005_organizations.sql": {
+    "formatted_sha256": "b7917408fbfd97e914a3ae6a6c6da3e28da5b8dd3cadd38f9c903d95ce9b4210",
+    "previous_sha256": [
+      "5fb25f2139f990241538506f3cae6933e4b1544ae0897e6545d6e0be37d53735"
+    ]
+  },
+  "006_accounts.sql": {
+    "formatted_sha256": "9152112ca719442f27d8723021438d8cab9cb7d3c55e43cfcb8a0f713ee373ef",
+    "previous_sha256": [
+      "df3ed2aa92d66e328ff03207d20b19a14e825418966ee8b76d360c5384a70283"
+    ]
+  },
+  "007_application_operations.sql": {
+    "formatted_sha256": "a36a8bbfb474b57a3249efd4e497a99eee9d69559b274be9df73df8cd4abeaff",
+    "previous_sha256": [
+      "0dc1e5984db3eb375d812e2a2fc35833a42a84b10afd4165b7b1d8769abaf827"
+    ]
+  },
+  "008_participant_import.sql": {
+    "formatted_sha256": "c136a3669a7645eb1064427fd62128c4835d1c692db5685805d5ac0606faa692",
+    "previous_sha256": [
+      "754f4e670c89d22324f5f9b2f96eb2a0d1b78fa6ae4ff05b7215a39278386b34"
+    ]
+  },
+  "009_conference_details.sql": {
+    "formatted_sha256": "5d201d0180127621733581288e6715c38c8acae72994eee8f2a3cef0d5365e6d",
+    "previous_sha256": [
+      "a55f54c86e94871d2963d777355cfbaa3c975c09339d273c3c7cea9f2af42ea0"
+    ]
+  },
+  "010_attendee_signup.sql": {
+    "formatted_sha256": "a263714b2a34ddf28778517b5f3e511c338cdeb090015c6d24fadcd19eec221a",
+    "previous_sha256": [
+      "22d9a5d4c65dd4454cb2db8267882d667465f19ef7e6972cf1029a12176b6f6d"
+    ]
+  }
+}

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query
 
 from ..procedures import talks as procedures
 from ..schemas import Talk
+from ..schemas.patch import TalkPatch
 
 router = APIRouter()
 
@@ -37,3 +38,8 @@ def update_talk(key: str, payload: Talk):
 @router.delete("/talks/{key}", tags=["talks"], name="DELETE_talks")
 def delete_talk(key: str):
     return procedures.delete_talk(key)
+
+
+@router.patch("/talks/{key}", tags=["talks"], name="PATCH_talks")
+def patch_talk(key: str, payload: TalkPatch):
+    return procedures.patch_talk(key, payload)

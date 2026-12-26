@@ -1,3 +1,4 @@
-SELECT checksum
+SELECT
+    checksum
 FROM public.schema_migrations
-WHERE version=%s;
+WHERE version = %s;
